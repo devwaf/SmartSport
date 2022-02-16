@@ -105,6 +105,9 @@ export default {
       router.push({ name: "MotoinDetail"});
     };
     return { ...state, toMotoinDetail,clickSportData };
+  },
+  methods:{
+    goPage(){},
   }
 };
 </script>
