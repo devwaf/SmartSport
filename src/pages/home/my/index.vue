@@ -1,40 +1,77 @@
 <template>
     <div class="my-container">
         <div class="my-main-content">
-            <div class="personal-data">
-                <div class="head-image">
-                    <img src="../../../assets/logo.png" alt="">
-                </div>
-                <div class="name_phone">
-                    <div>
-                        <span class="name"> {{"xxxx"}} </span>
+            <div class="userInfoBox"></div>
+            <div class="head-image">
+                <img src="../../../assets/bdd.png" alt="">
+                <div class="name">{{"用户名"}}</div>
+            </div>
+            <div class="contentBox">
+                <div class="contentInfo" @click="goMyChildren('EditMyData')">
+                    <div class="infoLeft">
+                        <SvgIcon iconName="bianji" class="svgStyle"></SvgIcon>
+                        <span>编辑资料</span>
                     </div>
-                    <span class="phone"> {{"1801111111"}} </span>
+                    <SvgIcon iconName="rightArrow" class="ringhtArrowSty"></SvgIcon>
                 </div>
-            </div>
-            <div class="cell-content" @click="goMyChildren('EditMyData')">
-                <span> 个人资料 </span>
-                <SvgIcon iconName="rightArrow" svgClass="cell-icon" />
-            </div>
-            <div class="cell-content" @click="goMyChildren('HelpAndFace')">
-                <span> 帮助与反馈 </span>
-                <SvgIcon iconName="rightArrow" svgClass="cell-icon" />
+                <div class="contentInfo" @click="goMyChildren('HelpAndFace')">
+                    <div class="infoLeft">
+                        <SvgIcon iconName="fankui" class="svgStyle"></SvgIcon>
+                        <span>帮助与反馈</span>
+                    </div>
+                    <SvgIcon iconName="rightArrow" class="ringhtArrowSty"></SvgIcon>
+                </div>
+                <div class="contentInfo">
+                    <div class="infoLeft">
+                        <SvgIcon iconName="shezhi" class="svgStyle"></SvgIcon>
+                        <span>设置</span>
+                    </div>
+                    <SvgIcon iconName="rightArrow" class="ringhtArrowSty"></SvgIcon>
+                </div>
+                <div class="contentInfo" @click="logout">
+                    <div class="infoLeft">
+                        <SvgIcon iconName="tuichu" class="svgStyle"></SvgIcon>
+                        <span>退出登录</span>
+                    </div>
+                    <SvgIcon iconName="rightArrow" class="ringhtArrowSty"></SvgIcon>
+                </div>
             </div>
         </div>
         <TabBar activeBar="My" @goPage="goPage" />
     </div>
 </template>
 
-<script setup>
+<script>
 import TabBar from '../../../components/tabBar/tabBar.vue'
-import router from '../../..//route/index.js'
-
-function goPage (routeName) {
-  console.log('routeName', routeName)
-}
-
-function goMyChildren (name) {
-  router.push({ name })
+import router from '../../../route/index.js'
+import { Dialog } from 'vant'
+export default {
+    components:{
+        TabBar,
+    },
+    setup(){},
+    methods:{
+        goPage (routeName) {
+          console.log('routeName', routeName)
+        },
+        goMyChildren (name) {
+          router.push({ name })
+        },
+        logout(){
+            console.log("sds");
+            Dialog.confirm({
+                title: '是否确定退出？',
+                // message:'是否确定退出？',
+            })
+            .then(() => {
+                // on confirm
+                router.push({name:'login'})
+            })
+            .catch(() => {
+                // on cancel
+            });
+        }
+    }
 }
 
 </script>
@@ -48,49 +85,61 @@ function goMyChildren (name) {
     .my-main-content{
         flex: 1;
         overflow: auto;
-        .personal-data{
-            display: flex;
-            align-items: center;
-            padding: 50px 30px 80px 30px;
-            .head-image{
-                img{
-                    width: 100px;
-                    height: 100px;
-                    border-radius: 50%;
-                }
+        .userInfoBox {
+            width:100%;
+            height:198px;
+            position:relative;
+            overflow: hidden;
+        }
+        .userInfoBox::after {
+            content: '';
+            width:100%;
+            height:198px;
+            position: absolute;
+            left: 0;
+            top:0;
+            border-radius: 0 0 50% 50%;
+            background: #8B64F1;
+        }
+        .head-image{
+            position: absolute;
+            top: 94px;
+            left:calc(50% - 20.5px);
+            img{
+                width: 41px;
+                height: 41px;
+                border-radius: 50%;
             }
-            .name_phone{
-                display: flex;
-                flex-direction: column;
-                margin-left: 20px;
-                .name{
-                    padding: 5px 10px;
-                    font-size: 30px;
-                    color: #444;
-                    border-bottom: 1px solid #BDBDBD;
-                }
-                &>.phone{
-                    padding: 5px 10px;
-                    margin-top: 20px;
-                    font-size: 30px;
-                    color: #666;
-                    border-bottom: 1px solid #BDBDBD;
-                }
+            .name{
+                text-align: center;
+                color: #ffffff;
             }
         }
-        .cell-content{
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 15px 10px 15px 10px;
-            padding: 15px 10px;
-            font-size: 18px;
-            color: #666;
-            border-bottom: 1px solid #DBDBDB;
-            .cell-icon{
-                width: 20px;
-                height: 20px;
-                color: #979494;
+        .contentBox{
+            border-top: 0.5px solid #C5C5C5;
+            margin-top: 31px;
+            .contentInfo{
+                display: flex;
+                border-bottom: 0.5px solid #C5C5C5;
+                height: 50px;
+                line-height: 50px;
+                align-items: center;
+                // margin: auto 15px;
+                justify-content: space-between;
+                .infoLeft{
+                    display: flex;
+                    align-items: center;
+                    margin-left: 15px;
+                    .svgStyle{
+                        width: 16px;
+                        height: 16px;
+                        margin-right: 12px;
+                    }
+                }
+                .ringhtArrowSty{
+                    width:12px;
+                    margin-right:15px
+                }
             }
         }
     }
