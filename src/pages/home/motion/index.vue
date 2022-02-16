@@ -1,0 +1,219 @@
+<template>
+  <div class="motioncontainer">
+    <div class="my-main-content">
+      <div class="headertop">
+        <img src="../../../assets/bdd.png" alt="" class="headportrait" />
+        <span>早上好，用户</span>
+      </div>
+      <div class="todaymovement">
+        <div class="title">今日运动</div>
+        <div class="projects">
+          <div
+            class="project"
+            v-for="(item, index) in todaymovement"
+            :key="index"
+            @click="clickSportData"
+          >
+            <div class="projectname">{{ item.projectname }}</div>
+            <div class="movementsNumber">{{ item.movementsNumber }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="trainingprogram">
+        <h5>我的训练项目</h5>
+        <div class="trainingprogramcontent">
+          <div
+            class="program"
+            v-for="(item, index) in program"
+            :key="index"
+            @click="toMotoinDetail(item)"
+          >
+            <div class="programname">{{ item.projectname }}</div>
+            <div class="difficulty">
+              难度
+              <van-rate
+                style="margin-left: 8px"
+                v-model="item.difficulty"
+                :size="16"
+                color="#FFB507"
+                void-icon="star"
+                void-color="#DCDCDC"
+              />
+            </div>
+            <div class="time">耗时 {{ item.timeconsuming }}</div>
+          </div>
+          <div class="programAdd">
+            <svg style="width：50px;height:50px" t="1644915619064" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14118" width="128" height="128"><path d="M925.696 384q19.456 0 37.376 7.68t30.72 20.48 20.48 30.72 7.68 37.376q0 20.48-7.68 37.888t-20.48 30.208-30.72 20.48-37.376 7.68l-287.744 0 0 287.744q0 20.48-7.68 37.888t-20.48 30.208-30.72 20.48-37.376 7.68q-20.48 0-37.888-7.68t-30.208-20.48-20.48-30.208-7.68-37.888l0-287.744-287.744 0q-20.48 0-37.888-7.68t-30.208-20.48-20.48-30.208-7.68-37.888q0-19.456 7.68-37.376t20.48-30.72 30.208-20.48 37.888-7.68l287.744 0 0-287.744q0-19.456 7.68-37.376t20.48-30.72 30.208-20.48 37.888-7.68q39.936 0 68.096 28.16t28.16 68.096l0 287.744 287.744 0z" p-id="14119" fill="#686868"></path></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <TabBar activeBar="Motion" @goPage="goPage" />
+  </div>
+</template>
+
+<script>
+import {useRouter} from "vue-router";
+import { reactive, ref } from "vue";
+import TabBar from "@/components/tabBar/tabBar.vue";
+export default {
+  components:{
+    TabBar
+  },
+  setup() {
+    let router = useRouter()
+    const state = reactive({
+      todaymovement: [
+        {
+          projectname: "俯卧撑",
+          movementsNumber: "12/100 个",
+        },
+        {
+          projectname: "高抬腿",
+          movementsNumber: "12/100 个",
+        },
+        {
+          projectname: "运球",
+          movementsNumber: "10/60 分钟",
+        },
+      ],
+      program: [
+        {
+          projectname: "俯卧撑",
+          difficulty: "3",
+          timeconsuming: "5分钟",
+        },
+        {
+          projectname: "高抬腿",
+          difficulty: "1",
+          timeconsuming: "2分钟",
+        },
+        {
+          projectname: "运球",
+          difficulty: "4",
+          timeconsuming: "8分钟",
+        },
+      ],
+    });
+    // 方法
+    const clickSportData = () =>{
+      //跳转
+      router.push({ name: "MotionData" });
+    }
+    const toMotoinDetail = (item) => { 
+      //跳转
+      router.push({ name: "MotoinDetail"});
+    };
+    return { ...state, toMotoinDetail,clickSportData };
+  }
+};
+</script>
+<style lang="scss" scoped>
+.motioncontainer {
+  font-size: 16px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  .my-main-content {
+    flex: 1;
+    margin: 16px;
+    overflow: auto;
+  }
+  .headertop {
+    display: flex;
+    align-items: center;
+    margin: 12px 0;
+    .headportrait {
+      width: 41px;
+      height: 41px;
+      border-radius: 22px;
+      margin-right: 12px;
+    }
+    span {
+      color: #292929;
+    }
+  }
+  .todaymovement {
+    background-color: #efefef;
+    border-radius: 15px;
+    padding: 10px;
+    .title {
+      font-size: 18px;
+      margin: 5px 0 12px;
+      color: #686868;
+    }
+    .projects {
+      display: flex;
+      justify-content: space-between;
+      .project {
+        .projectname {
+          padding: 0;
+          border-left: 3px solid #8b64f1;
+          padding-left: 5px;
+          font-size: 14px;
+          color: #292929;
+        }
+        .projectname:nth-child(3) {
+          border-left: 3px solid #ff7957;
+        }
+        .movementsNumber {
+          color: #686868;
+          margin-top: 3px;
+        }
+      }
+      .project:nth-child(2) {
+        .projectname {
+          border-left: 3px solid #5f91ff;
+        }
+      }
+      .project:nth-child(3) {
+        .projectname {
+          border-left: 5px solid #ff7957;
+        }
+      }
+    }
+  }
+  .trainingprogram {
+    h5 {
+      font-size: 16px;
+      color: #292929;
+      margin: 10px;
+    }
+    .trainingprogramcontent {
+      .program {
+        padding: 10px;
+        background-image: url("../../../assets/push-up.png");
+        background-size: 100% 100%;
+        margin-bottom: 10px;
+        .programname {
+          color: #686868;
+          margin: 6px 0;
+        }
+        .difficulty {
+          font-size: 14px;
+          color: #292929;
+          margin: 10px 0 5px;
+        }
+        .time {
+          font-size: 14px;
+          color: #292929;
+        }
+      }
+      .programAdd{
+        background: rgba(104, 104, 104, 0.16);
+        height: 98px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .program:nth-child(2) {
+        background-image: url("../../../assets/Highleglift.png");
+      }
+      .program:nth-child(3) {
+        background-image: url("../../../assets/Dribble.png");
+      }
+    }
+  }
+}
+</style>
