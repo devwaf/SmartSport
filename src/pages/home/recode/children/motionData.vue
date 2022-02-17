@@ -32,43 +32,37 @@
     </div>
 </template>
 
-<script>
+<script setup>
 // import { onMounted } from '@vue/runtime-core';
 import {onMounted} from 'vue'
 import * as echarts from 'echarts';
-export default {
-    setup(){
-        onMounted(()=>{
-                var myChart = echarts.init(document.getElementById('main'));
-                myChart.setOption({
-                    xAxis: {
-                        type: 'category',
-                        data: ['一月', '二月', '三月', '四月', '五月', '六月']
-                    },
-                    yAxis: {
-                        type: 'value'
-                    },
-                    series: [
-                        {
-                            data: [5, 130, 42, 118, 215, 90],
-                            type: 'line'
-                        }
-                    ],
-                    grid:{
-                        bottom:40,
-                        top:40,
-                        left:'15%',
-                    }
-                });
-        })
-        
-    },
-    methods:{
-        backPage() {
-            // history.back();
-            this.$router.go(-1);
-        },
-    }
+// import router from '../../../../route/index'
+onMounted(()=>{
+        var myChart = echarts.init(document.getElementById('main'));
+        myChart.setOption({
+            xAxis: {
+                type: 'category',
+                data: ['一月', '二月', '三月', '四月', '五月', '六月']
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [
+                {
+                    data: [5, 130, 42, 118, 215, 90],
+                    type: 'line'
+                }
+            ],
+            grid:{
+                bottom:40,
+                top:40,
+                left:'15%',
+            }
+        });
+})
+function backPage() {
+    history.back();
+    // this.$router.go(-1);
 }
 </script>
 <style lang="scss" scoped>

@@ -51,17 +51,11 @@
     </div>
 </template>
 
-<script>
-export default {
-    setup() {
-    },
-    methods:{
-        backPage() {
-            // history.back();
-            this.$router.go(-1);
-        }
-    }
-};
+<script setup>
+function backPage() {
+    history.back();
+    // this.$router.go(-1);
+}
 </script>
 <style lang="scss" scoped>
 .headerStyle{

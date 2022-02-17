@@ -39,25 +39,14 @@
     </div>
 </template>
 
-<script>
+<script setup>
 import { ref, computed } from 'vue';
-export default {
-  setup() {
-    const currentRate = ref(0);
-    const text = computed(() => currentRate.value.toFixed(0) + '%');
-
-    return {
-      text,
-      currentRate,
-    };
-  },
-  methods:{
-    backPage() {
-        // history.back();
-        this.$router.go(-1);
-    }
-  }
-};
+const currentRate = ref(0);
+const text = computed(() => currentRate.value.toFixed(0) + '%');
+function backPage() {
+    history.back();
+    // this.$router.go(-1);
+}
 </script>
 <style lang="scss" scoped>
 .headerStyle{
