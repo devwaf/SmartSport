@@ -7,7 +7,7 @@
             <div class="title">运动数据</div>
             <div class="placeholder"></div>
         </div>
-        <div class="echartsBox" id="main" style="width:100%;height:267px"></div>
+        <div class="echartsBox" id="main" style="width:100%;height:287px"></div>
         <div class="describeBigBox">
             <div class="describeBox">
                 <span>俯卧撑</span>
@@ -42,7 +42,8 @@ onMounted(()=>{
         myChart.setOption({
             xAxis: {
                 type: 'category',
-                data: ['一月', '二月', '三月', '四月', '五月', '六月']
+                data: ['一月', '二月', '三月', '四月', '五月', '六月','七月','八月','九月','十月','十一月','十二月'],
+                scrollShow:true
             },
             yAxis: {
                 type: 'value'
@@ -50,14 +51,46 @@ onMounted(()=>{
             series: [
                 {
                     data: [5, 130, 42, 118, 215, 90],
-                    type: 'line'
+                    type: 'line',
+                    color:'#5F91FF',
+                    name:'俯卧撑',
+                },
+                {
+                    data: [25, 10, 142, 198, 115, 60],
+                    type: 'line',
+                    color:'#F7A857',
+                    name:'高抬腿',
                 }
             ],
+            legend:{
+                show:true,
+                type: "plain",
+                bottom:5,
+            },
+            tooltip:{
+                trigger: "axis",
+                formatter: function (params) {
+                    let str = '';
+                    for (let index = 0; index <params.length; index++) {                        
+                        str += params[index].seriesName+':'+params[index].data+'<br/>'
+                    }
+                    return str;
+                },
+            },
             grid:{
-                bottom:40,
+                bottom:55,
                 top:40,
                 left:'15%',
-            }
+                scroll:true
+            },
+            dataZoom:[
+                {
+                    show: false,
+                },
+                {
+                    type: 'inside',
+                }
+            ]
         });
 })
 function backPage() {
