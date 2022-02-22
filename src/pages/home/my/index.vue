@@ -65,7 +65,7 @@ export default {
             })
             .then(() => {
                 // on confirm
-                router.push({name:'login'})
+                router.push({name:'Login'})
             })
             .catch(() => {
                 // on cancel

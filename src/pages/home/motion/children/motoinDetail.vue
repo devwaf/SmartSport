@@ -15,7 +15,7 @@
     </div>
     <div class="foot-btn-groud">
       <van-button class="off_btn" @click="tovideoDetail">上传视频</van-button>
-      <van-button class="ok_btn">开始练习</van-button>
+      <van-button class="ok_btn" @click="VideotapeDetail">开始练习</van-button>
     </div>
   </div>
 </template>
@@ -24,6 +24,7 @@
 import { useRouter } from "vue-router";
 import { reactive, toRefs, ref } from "vue";
 import PageHead from "../../../../components/pageHead/pageHead.vue";
+import router from '../../../../route';
 export default {
   components: { PageHead },
   setup() {
@@ -46,7 +47,12 @@ export default {
     }
     return { ...state,tovideoDetail};
   },
-  mounted() {},
+  methods:{
+    VideotapeDetail(){
+      router.push({name:'VideotapeDetail'})
+      // location.href = '/public/static/fuwocheng.html'
+    }
+  }
 };
 </script>
 <style lang="scss" scoped>
