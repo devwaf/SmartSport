@@ -1,5 +1,5 @@
 import axios from "axios";
-import store from "../../store";
+// import store from "../../store";
 import {
     Toast,
     Notify
@@ -16,7 +16,7 @@ request.interceptors.request.use(
     config => {
         // store.getters.token
         if (localStorage.getItem('token')) {
-            config.headers.Authorization = `Bearer ${store.getters.token}`
+            config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
         }
         return config
     },
