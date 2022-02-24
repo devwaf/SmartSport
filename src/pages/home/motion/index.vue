@@ -3,7 +3,7 @@
     <div class="my-main-content">
       <div class="headertop">
         <img src="../../../assets/bdd.png" alt="" class="headportrait" />
-        <span>早上好，用户</span>
+        <span @click="init">早上好，用户</span>
       </div>
       <div class="todaymovement">
         <div class="title">今日运动</div>
@@ -106,8 +106,20 @@ export default {
     };
     return { ...state, toMotoinDetail,clickSportData };
   },
+  mounted(){
+    // this.init()
+  },
   methods:{
     goPage(){},
+    init(){
+      this.$store.dispatch({
+						type: "SportHistory/getAllSportHistory",
+						// data: {}
+					})
+					.then((res) => {
+            console.log(res,"几十块的");
+					})
+    }
   }
 };
 </script>

@@ -7,9 +7,11 @@ import router from './route/index.js'
 
 import SvgIcon from './components/svgIcon/svgIcon.vue'
 import './icons/icon'
+import store from './store'
 
 const app = createApp(App)
 app.use(router)
+app.use(store)
 app.use(Vant)
 app.component("SvgIcon",SvgIcon)
 
