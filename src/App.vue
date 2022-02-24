@@ -16,7 +16,6 @@ export default {
   methods:{
     muiInit(){
       const _this = this
-      console.log(_this.whitePageName.includes(_this.$route.name))
       mui.init({
         keyEventBind: {
           backbutton: true, //关闭back按键监听

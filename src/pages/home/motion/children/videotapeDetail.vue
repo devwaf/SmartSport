@@ -1,14 +1,15 @@
 <template>
   <!-- 录像界面 -->
   <div class="pagecontainer">
-    
+    <PageHead title="开始训练" />
   </div>
 </template>
 
 <script>
 import { reactive, ref } from "vue";
+import PageHead from "../../../../components/pageHead/pageHead.vue";
 export default {
-  components: {},
+  components: { PageHead },
   setup() {
     return {};
   },
