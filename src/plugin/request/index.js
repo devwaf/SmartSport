@@ -4,6 +4,8 @@ import {
     Toast,
     Notify
   } from 'vant'
+import router from "../../route";
+import Login from "../../store/module/Login";
 const baseURL = 'http://101.133.234.110:9020'
 const request  = axios.create({
     baseURL,
@@ -17,6 +19,10 @@ request.interceptors.request.use(
         // store.getters.token
         if (localStorage.getItem('token')) {
             config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
+        }
+        //后面加Token失效后返回登录页的判断
+        else{
+          router.push({name:'Login'})
         }
         return config
     },

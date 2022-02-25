@@ -6,11 +6,14 @@ const Login = {
     actions: {
         //登录
         async Authenticate({state},payload){
-            // let rep = await request.post('/api/TokenAuth/Authenticate',payload.data)
-            // return rep
             let req = await request.post('/api/TokenAuth/Authenticate',payload.data)
             return req
-        }
+        },
+        // 退出登录
+        async LogOut({state},payload){
+            let req = await request.post('/api/TokenAuth/LogOut',payload.data)
+            return req
+        },
     }
 }
 export default Login

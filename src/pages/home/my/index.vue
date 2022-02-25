@@ -58,6 +58,7 @@ export default {
           router.push({ name })
         },
         logout(){
+            
             console.log("sds");
             Dialog.confirm({
                 title: '是否确定退出？',
@@ -65,7 +66,14 @@ export default {
             })
             .then(() => {
                 // on confirm
-                router.push({name:'Login'})
+                this.$store.dispatch({
+                    type:'Login/LogOut'
+                }).then((result) => {
+                    localStorage.clear();
+                    router.push({name:'Login'})
+                }).catch((err) => {
+                    Toast('退出失败！')
+                });
             })
             .catch(() => {
                 // on cancel

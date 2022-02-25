@@ -3,9 +3,9 @@
     <div class="my-main-content">
       <div class="headertop">
         <img src="../../../assets/bdd.png" alt="" class="headportrait" />
-        <span @click="init">早上好，用户</span>
+        <span>早上好，用户</span>
       </div>
-      <div class="todaymovement">
+      <div class="todaymovementSty">
         <div class="title">今日运动</div>
         <div class="projects">
           <div
@@ -23,7 +23,7 @@
         <h5>我的训练项目</h5>
         <div class="trainingprogramcontent">
           <div
-            class="program"
+            class="programSty"
             v-for="(item, index) in program"
             :key="index"
             @click="toMotoinDetail(item)"
@@ -52,76 +52,65 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import {useRouter} from "vue-router";
-import { reactive, ref } from "vue";
+import { ref,onMounted } from "vue";
 import TabBar from "@/components/tabBar/tabBar.vue";
-export default {
-  components:{
-    TabBar
+import { useStore } from 'vuex'
+let router = useRouter()
+const store = useStore()
+let todaymovement = [
+  {
+    projectname: "俯卧撑",
+    movementsNumber: "12/100 个",
   },
-  setup() {
-    let router = useRouter()
-    const state = reactive({
-      todaymovement: [
-        {
-          projectname: "俯卧撑",
-          movementsNumber: "12/100 个",
-        },
-        {
-          projectname: "高抬腿",
-          movementsNumber: "12/100 个",
-        },
-        {
-          projectname: "运球",
-          movementsNumber: "10/60 分钟",
-        },
-      ],
-      program: [
-        {
-          projectname: "俯卧撑",
-          difficulty: "3",
-          timeconsuming: "5分钟",
-        },
-        {
-          projectname: "高抬腿",
-          difficulty: "1",
-          timeconsuming: "2分钟",
-        },
-        {
-          projectname: "运球",
-          difficulty: "4",
-          timeconsuming: "8分钟",
-        },
-      ],
-    });
-    // 方法
-    const clickSportData = () =>{
-      //跳转
-      router.push({ name: "MotionData" });
-    }
-    const toMotoinDetail = (item) => { 
-      //跳转
-      router.push({ name: "MotoinDetail"});
-    };
-    return { ...state, toMotoinDetail,clickSportData };
+  {
+    projectname: "高抬腿",
+    movementsNumber: "12/100 个",
   },
-  mounted(){
-    // this.init()
+  {
+    projectname: "运球",
+    movementsNumber: "10/60 分钟",
   },
-  methods:{
-    goPage(){},
-    init(){
-      this.$store.dispatch({
-						type: "SportHistory/getAllSportHistory",
-						// data: {}
-					})
-					.then((res) => {
-            console.log(res,"几十块的");
-					})
-    }
-  }
-};
+]
+let program = [
+  {
+    projectname: "俯卧撑",
+    difficulty: 3,
+    timeconsuming: "5分钟",
+  },
+  {
+    projectname: "高抬腿",
+    difficulty: 1,
+    timeconsuming: "2分钟",
+  },
+  {
+    projectname: "运球",
+    difficulty: 4,
+    timeconsuming: "8分钟",
+  },
+]
+// 方法
+function clickSportData(){
+  router.push({ name: "MotionData" });
+}
+function toMotoinDetail(item){ 
+  router.push({ name: "MotoinDetail"});
+}
+function goPage(){}
+function init(){
+  store.dispatch({
+    type: "SportHistory/getAllSportHistory",
+    // data: {}
+  })
+  .then((res) => {
+    program = res.result.list
+    console.log("几十块的",res);
+  })
+}
+onMounted( async () => {
+  init()
+})
 </script>
 <style lang="scss" scoped>
 .motioncontainer {
@@ -148,7 +137,7 @@ export default {
       color: #292929;
     }
   }
-  .todaymovement {
+  .todaymovementSty {
     background-color: #efefef;
     border-radius: 15px;
     padding: 10px;
@@ -195,7 +184,7 @@ export default {
       margin: 10px;
     }
     .trainingprogramcontent {
-      .program {
+      .programSty {
         padding: 10px;
         background-image: url("../../../assets/push-up.png");
         background-size: 100% 100%;
@@ -222,11 +211,14 @@ export default {
         justify-content: center;
         align-items: center;
       }
-      .program:nth-child(2) {
+      .programSty:nth-child(2) {
         background-image: url("../../../assets/Highleglift.png");
       }
-      .program:nth-child(3) {
+      .programSty:nth-child(3) {
         background-image: url("../../../assets/Dribble.png");
+      }
+      .programSty:nth-child(4) {
+        background-image: url("../../../assets/Highleglift.png");
       }
     }
   }

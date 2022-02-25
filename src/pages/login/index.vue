@@ -67,13 +67,12 @@ export default {
                 rememberClient: true
             }
         }).then((res) => {
-            console.log(res,"登录成功");
             localStorage.setItem("encryptedAccessToken",res.result.encryptedAccessToken);
             localStorage.setItem("token", res.result.accessToken);
             router.push({name:'Motion'})
             Toast.clear()
         }).catch((err) => {
-            Toast.fail('登录失败');
+            Toast(err.response.data.error.message);
         });
       }
   }
