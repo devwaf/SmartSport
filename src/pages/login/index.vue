@@ -35,6 +35,7 @@
 <script>
 import { ref } from 'vue';
 import router from '../../route';
+import { Toast } from 'vant';
 
 export default {
   setup() {
@@ -47,7 +48,33 @@ export default {
   },
   methods:{
       login(){
-          router.push({name:'Motion'})
+        if (this.value1 == "") {
+            Toast("账号不能为空")
+            return;
+        } else if (this.value2 == "") {
+            Toast("密码不能为空")
+            return;
+        } else Toast.loading({
+            duration: 0, // 持续展示 toast
+            forbidClick: true, // 禁用背景点击
+            message: "正在登录!"
+        });
+        this.$store.dispatch({
+            type: 'Login/Authenticate',
+            data:{
+                phoneNum: this.value1,
+                password: this.value2,
+                rememberClient: true
+            }
+        }).then((res) => {
+            console.log(res,"登录成功");
+            localStorage.setItem("encryptedAccessToken",res.result.encryptedAccessToken);
+            localStorage.setItem("token", res.result.accessToken);
+            router.push({name:'Motion'})
+            Toast.clear()
+        }).catch((err) => {
+            Toast.fail('登录失败');
+        });
       }
   }
 };
