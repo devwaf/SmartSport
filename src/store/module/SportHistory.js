@@ -1,13 +1,40 @@
 import request from '@/plugin/request/index.js'
+import qs from 'qs'
 const SportHistory = {
     namespaced: true,
     state: {},
     mutations:{},
     actions:{
+        //展示运动历史
         async getAllSportHistory({state},payload) {
             let req = await request.get(`/api/services/app/SportHistory/GetAllSportHistory`,payload.data)
             return req
-        }
+        },
+        //今日运动
+        async getTodaySports({state},payload) {
+            let req = await request.get(`/api/services/app/SportHistory/GetTodaySports`,payload.data)
+            return req
+        },
+        // 当前月运动次数与上月相比
+        async getCurrentMonthCount({state},payload) {
+            let req = await request.get(`/api/services/app/SportHistory/GetCurrentMonthCount`,payload.data)
+            return req
+        },
+        // 获得我的训练项目
+        async getAll({state},payload) {
+            let req = await request.get(`/api/services/app/SportType/GetAll`,payload.data)
+            return req
+        },
+        // 获得训练详情  
+        async getSportDetail({state},payload) {
+            let req = await request.get(`/api/services/app/SportType/Get?${qs.stringify(payload.data)}`)
+            return req
+        },
+        //得到所有月数据
+        async getAllMonthCount({state},payload) {
+            let req = await request.get(`/api/services/app/SportHistory/GetAllMonthCount`,payload.data)
+            return req
+        },
     }
 }
 export default SportHistory

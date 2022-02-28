@@ -69,6 +69,7 @@ export default {
         }).then((res) => {
             localStorage.setItem("encryptedAccessToken",res.result.encryptedAccessToken);
             localStorage.setItem("token", res.result.accessToken);
+            localStorage.setItem("userId", res.result.userId);
             router.push({name:'Motion'})
             Toast.clear()
         }).catch((err) => {

@@ -14,8 +14,8 @@
             :key="index"
             @click="clickSportData"
           >
-            <div class="projectname">{{ item.projectname }}</div>
-            <div class="movementsNumber">{{ item.movementsNumber }}</div>
+            <div class="projectname">{{ item.name }}</div>
+            <div class="movementsNumber">{{ item.count }}/{{ item.goalCount }}</div>
           </div>
         </div>
       </div>
@@ -28,19 +28,19 @@
             :key="index"
             @click="toMotoinDetail(item)"
           >
-            <div class="programname">{{ item.projectname }}</div>
+            <div class="programname">{{ item.sportTypeName }}</div>
             <div class="difficulty">
               难度
               <van-rate
                 style="margin-left: 8px"
-                v-model="item.difficulty"
+                v-model="item.level"
                 :size="16"
                 color="#FFB507"
                 void-icon="star"
                 void-color="#DCDCDC"
               />
             </div>
-            <div class="time">耗时 {{ item.timeconsuming }}</div>
+            <div class="time">耗时 {{ item.goalCount }}{{ item.countingUnit }}</div>
           </div>
           <div class="programAdd">
             <svg style="width：50px;height:50px" t="1644915619064" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14118" width="128" height="128"><path d="M925.696 384q19.456 0 37.376 7.68t30.72 20.48 20.48 30.72 7.68 37.376q0 20.48-7.68 37.888t-20.48 30.208-30.72 20.48-37.376 7.68l-287.744 0 0 287.744q0 20.48-7.68 37.888t-20.48 30.208-30.72 20.48-37.376 7.68q-20.48 0-37.888-7.68t-30.208-20.48-20.48-30.208-7.68-37.888l0-287.744-287.744 0q-20.48 0-37.888-7.68t-30.208-20.48-20.48-30.208-7.68-37.888q0-19.456 7.68-37.376t20.48-30.72 30.208-20.48 37.888-7.68l287.744 0 0-287.744q0-19.456 7.68-37.376t20.48-30.72 30.208-20.48 37.888-7.68q39.936 0 68.096 28.16t28.16 68.096l0 287.744 287.744 0z" p-id="14119" fill="#686868"></path></svg>
@@ -59,7 +59,7 @@ import TabBar from "@/components/tabBar/tabBar.vue";
 import { useStore } from 'vuex'
 let router = useRouter()
 const store = useStore()
-let todaymovement = [
+let todaymovement = ref([
   {
     projectname: "俯卧撑",
     movementsNumber: "12/100 个",
@@ -72,44 +72,59 @@ let todaymovement = [
     projectname: "运球",
     movementsNumber: "10/60 分钟",
   },
-]
-let program = [
-  {
-    projectname: "俯卧撑",
-    difficulty: 3,
-    timeconsuming: "5分钟",
-  },
-  {
-    projectname: "高抬腿",
-    difficulty: 1,
-    timeconsuming: "2分钟",
-  },
-  {
-    projectname: "运球",
-    difficulty: 4,
-    timeconsuming: "8分钟",
-  },
-]
+])
+let program = ref([
+  // {
+  //   projectname: "俯卧撑",
+  //   difficulty: 3,
+  //   timeconsuming: "5分钟",
+  // },
+  // {
+  //   projectname: "高抬腿",
+  //   difficulty: 1,
+  //   timeconsuming: "2分钟",
+  // },
+  // {
+  //   projectname: "运球",
+  //   difficulty: 4,
+  //   timeconsuming: "8分钟",
+  // },
+])
 // 方法
 function clickSportData(){
   router.push({ name: "MotionData" });
 }
 function toMotoinDetail(item){ 
-  router.push({ name: "MotoinDetail"});
+  router.push({ name: "MotoinDetail",params:{sportId:item.id}});
 }
 function goPage(){}
+// 今日运动
+function getTodaySports(){
+  store.dispatch({
+    type:'SportHistory/getTodaySports',
+    data:{
+      userId:localStorage.getItem('userId')
+    }
+  }).then((res) => {
+    console.log(res,'今日运动');
+    todaymovement.value = res.result
+  }).catch((err) => {
+    
+  });
+}
+// 训练项目
 function init(){
   store.dispatch({
-    type: "SportHistory/getAllSportHistory",
+    type: "SportHistory/getAll",
     // data: {}
   })
   .then((res) => {
-    program = res.result.list
-    console.log("几十块的",res);
+    program.value = res.result.items
   })
 }
 onMounted( async () => {
   init()
+  getTodaySports()
 })
 </script>
 <style lang="scss" scoped>

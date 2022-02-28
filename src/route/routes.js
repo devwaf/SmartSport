@@ -35,6 +35,12 @@ const routes = [
         component:()=>import("@/pages/home/motion/children/motoinDetail.vue")
     },
     {
+        name:"MotoinEdit",
+        path:"/pages/home/motion/MotoinEdit",
+        meta:{title:"运动详情"},
+        component:()=>import("@/pages/home/motion/children/motoinEdit.vue")
+    },
+    {
         name:"VideoDetail",
         path:"/pages/home/motion/videoDetail",
         meta:{title:"视频详情"},
