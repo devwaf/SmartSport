@@ -6,15 +6,15 @@
         <div @click="backPage" >
             <svg t="1644802156386" style="width:20px;height:20px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6632" width="128" height="128"><path d="M671.968176 911.99957c-12.287381 0-24.576482-4.67206-33.951566-14.047144L286.048434 545.984249c-18.751888-18.719204-18.751888-49.12028 0-67.872168L638.016611 126.111222c18.751888-18.751888 49.12028-18.751888 67.872168 0 18.751888 18.719204 18.751888 49.12028 0 67.872168l-318.016611 318.047574L705.888778 830.047574c18.751888 18.751888 18.751888 49.12028 0 67.872168C696.544658 907.32751 684.255557 911.99957 671.968176 911.99957z" p-id="6633" fill="#ffffff"></path></svg>
         </div>
-        <div class="title">俯卧撑训练</div>
+        <div class="title">{{state.sportTypeName}}训练</div>
         <div class="placeholders" @click="toMotoinEdit">编辑</div>
     </div>
     <div class="data-content">
         <div class="vidoewhow">
-            <video style="width:100%;height:208px" src="movie.ogg" controls=""></video>
+            <video style="width:100%;height:208px" :src="state.videoStr" controls=""></video>
         </div>
         <div class="trainingcontentSty">
-            <div class="content" v-for="(item,index) in trainingcontent" :key="index">
+            <div class="content" v-for="(item,index) in state.trainingcontent" :key="index">
                 <div class="content-title">{{item.contenttitle}}</div>
                 <div class="content-main">{{item.contentmain}}</div>
             </div>
@@ -40,34 +40,25 @@ export default {
       trainingcontent:[
         {
           contenttitle:'训练目标',
-          contentmain:'训练目标训练目标训练目标训练目标训练目标训练目标训练目标训练目标训练目标'
+          contentmain:'训练目标训练目标训练目标训练目标'
         },
         {
           contenttitle:'训练内容',
-        contentmain:'训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容'},
-        {contenttitle:'训练规则',
-        contentmain:'训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则'}
-      ]
+          contentmain:'训练内容训练内容训练内容训练内容'
+        },
+        {
+          contenttitle:'训练规则',
+          contentmain:'训练规则训练规则训练规则训练规则'
+        }
+      ],
+      sportTypeName:'',
+      videoStr:'',
     });
-    // let trainingcontent = ref([
-    //   {
-    //     contenttitle:'训练目标',
-    //     contentmain:'训练目标训练目标训练目标训练目标训练目标训练目标训练目标训练目标训练目标'
-    //   },
-    //   {
-    //     contenttitle:'训练内容',
-    //     contentmain:'训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容'},
-    //   {
-    //     contenttitle:'训练规则',
-    //     contentmain:'训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则'
-    //   }
-    // ])
-      //跳转
+    //跳转
     const tovideoDetail = () =>{      
       router.push({ name: "UpVideo" });
     }
-    return { ...state,tovideoDetail};
-    // return { tovideoDetail }
+    return { state,tovideoDetail};
   },
   mounted(){
     this.getSportDetail(this.$route.params.sportId)
@@ -75,8 +66,8 @@ export default {
   methods:{
     VideotapeDetail(){
       router.push({name:'VideotapeDetail'})
-      // location.href = '/public/static/fuwocheng.html'
     },
+    //得到详情
     getSportDetail(sportId){
       this.$store.dispatch({
         type:'SportHistory/getSportDetail',
@@ -84,12 +75,11 @@ export default {
           id:sportId
         }
       }).then((res) => {
-        console.log(res,"几点显示",res.result);
-        state.trainingcontent = res.result.trainingIntroduces
-        console.log(state.trainingcontent,"de值");
-      }).catch((err) => {
-        
-      });
+        // console.log(res,"几点显示",res.result,"11111");
+        this.state.trainingcontent = res.result.trainingIntroduces;
+        this.state.sportTypeName = res.result.sportTypeName;
+        this.state.videoStr = res.result.videoStr;
+      }).catch((err) => {});
     },
     //跳转到编辑页面
     toMotoinEdit(){

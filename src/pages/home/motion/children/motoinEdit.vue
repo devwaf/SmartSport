@@ -13,7 +13,7 @@
         </div>
         <van-cell-group inset class="inputBox">
             <van-field
-                v-model="message"
+                v-model="message1"
                 rows="4"
                 autosize
                 label="训练目标"
@@ -21,7 +21,7 @@
                 placeholder="请输入留言"
             />
             <van-field
-                v-model="message"
+                v-model="message2"
                 rows="4"
                 autosize
                 label="训练内容"
@@ -29,7 +29,7 @@
                 placeholder="请输入留言"
             />
             <van-field
-                v-model="message"
+                v-model="message3"
                 rows="4"
                 autosize
                 label="训练规则"
@@ -39,24 +39,37 @@
         </van-cell-group>
     </div>
 </template>
-<script>
-export default {
-    setup(){
-        const afterRead = (file) => {
-            // 此时可以自行将文件上传至服务器
-            console.log(file);
-        };
+<script setup>
+import { ref } from "@vue/reactivity";
 
-        return {
-            afterRead,
-        };
-    },
-    methods:{
-        backPage() {
-            history.back();
-        }
-    }
+let message1 = ref('')
+let message2 = ref('')
+let message3 = ref('')
+const afterRead = (file) => {
+    // 此时可以自行将文件上传至服务器
+    console.log(file);
+};
+
+function backPage() {
+    history.back();
 }
+// export default {
+//     setup(){
+//         const afterRead = (file) => {
+//             // 此时可以自行将文件上传至服务器
+//             console.log(file);
+//         };
+
+//         return {
+//             afterRead,
+//         };
+//     },
+//     methods:{
+//         backPage() {
+//             history.back();
+//         }
+//     }
+// }
 </script>
 <style lang="scss" scoped>
 .bigBox{

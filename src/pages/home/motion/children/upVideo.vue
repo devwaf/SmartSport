@@ -58,9 +58,9 @@ export default {
     //上传
     const show = ref(false);
     const actions = [
-      { name: '选项一' },
-      { name: '选项二' },
-      { name: '选项三' },
+      { name: '开合跳' },
+      { name: '俯卧撑' },
+      { name: '高抬腿' },
     ];
     const onSelect = (item) => {
       // 默认情况下点击选项时不会自动收起
