@@ -13,7 +13,7 @@
         <div class="vidoewhow">
             <video style="width:100%;height:208px" src="movie.ogg" controls=""></video>
         </div>
-        <div class="trainingcontent">
+        <div class="trainingcontentSty">
             <div class="content" v-for="(item,index) in trainingcontent" :key="index">
                 <div class="content-title">{{item.contenttitle}}</div>
                 <div class="content-main">{{item.contentmain}}</div>
@@ -49,13 +49,25 @@ export default {
         contentmain:'训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则'}
       ]
     });
+    // let trainingcontent = ref([
+    //   {
+    //     contenttitle:'训练目标',
+    //     contentmain:'训练目标训练目标训练目标训练目标训练目标训练目标训练目标训练目标训练目标'
+    //   },
+    //   {
+    //     contenttitle:'训练内容',
+    //     contentmain:'训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容训练内容'},
+    //   {
+    //     contenttitle:'训练规则',
+    //     contentmain:'训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则训练规则'
+    //   }
+    // ])
       //跳转
-    const tovideoDetail = () =>{
-      // router.push({ name: "VideoDetail"});
-      
+    const tovideoDetail = () =>{      
       router.push({ name: "UpVideo" });
     }
     return { ...state,tovideoDetail};
+    // return { tovideoDetail }
   },
   mounted(){
     this.getSportDetail(this.$route.params.sportId)
@@ -72,7 +84,9 @@ export default {
           id:sportId
         }
       }).then((res) => {
-        
+        console.log(res,"几点显示",res.result);
+        state.trainingcontent = res.result.trainingIntroduces
+        console.log(state.trainingcontent,"de值");
       }).catch((err) => {
         
       });
@@ -113,7 +127,7 @@ export default {
   .data-content {
     flex: 1;
     overflow: auto;
-    .trainingcontent{
+    .trainingcontentSty{
         .content{
             border-bottom: 1px dashed  #ccc;
             margin: 15px 30px;
