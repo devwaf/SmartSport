@@ -15,7 +15,7 @@
             @click="clickSportData"
           >
             <div class="projectname">{{ item.name }}</div>
-            <div class="movementsNumber">{{ item.count }}/{{ item.goalCount }}</div>
+            <div class="movementsNumber">{{ item.count }}/{{ item.goalCount }}{{item.unit}}</div>
           </div>
         </div>
       </div>
@@ -164,6 +164,8 @@ onMounted( async () => {
     .projects {
       display: flex;
       justify-content: space-between;
+      width: 100%;
+      overflow-y: auto;
       .project {
         .projectname {
           padding: 0;

@@ -44,6 +44,7 @@ import { ref } from "@vue/reactivity";
 import { onMounted } from "@vue/runtime-core";
 import {useStore} from 'vuex'
 import {useRoute} from 'vue-router'
+import router from "../../../../route";
 const store = useStore()
 const route = useRoute()
 let message1 = ref('')
@@ -59,7 +60,20 @@ function backPage(){
     history.back();
 }
 function btnOk(){
-
+    store.dispatch({
+        type:'SportHistory/updateSportTrainingIntroduce',
+        data:{
+            id: route.params.sportId,
+            trainingObjectives: message1.value,
+            trainingContent: message2.value,
+            trainingRules: message3.value,
+            videoStr: fileList.value[0]
+        }
+    }).then((res) => {
+        router.go(-1)
+    }).catch((err) => {
+        
+    });
 }
 onMounted(() => {
     let editData = JSON.parse(route.params.infoVal);
@@ -67,7 +81,7 @@ onMounted(() => {
     message1.value = editData[0].contentmain;
     message2.value = editData[1].contentmain;
     message3.value = editData[2].contentmain;
-    console.log(route.params.infoVal,"加速度快",editData,fileList.value);
+    // console.log(route.params.infoVal,"加速度快",editData,fileList.value);
 
 })
 </script>

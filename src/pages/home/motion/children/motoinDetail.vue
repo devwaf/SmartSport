@@ -53,6 +53,7 @@ export default {
       ],
       sportTypeName:'',
       videoStr:'',
+      sportId:'',
     });
     //跳转
     const tovideoDetail = () =>{      
@@ -75,15 +76,16 @@ export default {
           id:sportId
         }
       }).then((res) => {
-        // console.log(res,"几点显示",res.result,"11111");
+        console.log(res,"几点显示",res.result,"11111");
         this.state.trainingcontent = res.result.trainingIntroduces;
         this.state.sportTypeName = res.result.sportTypeName;
         this.state.videoStr = res.result.videoStr;
+        this.state.sportId = res.result.id;
       }).catch((err) => {});
     },
     //跳转到编辑页面
     toMotoinEdit(){
-      router.push({name:"MotoinEdit",params:{infoVal:JSON.stringify(this.state.trainingcontent),videoVal:this.state.videoStr}})
+      router.push({name:"MotoinEdit",params:{infoVal:JSON.stringify(this.state.trainingcontent),videoVal:this.state.videoStr,sportId:this.state.sportId}})
     },
     //返回上一页面
     backPage() {

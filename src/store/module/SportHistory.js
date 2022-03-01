@@ -35,6 +35,11 @@ const SportHistory = {
             let req = await request.get(`/api/services/app/SportHistory/GetAllMonthCount`,payload.data)
             return req
         },
+        //修改训练任务
+        async updateSportTrainingIntroduce({state},payload) {
+            let req = await request.put(`/api/services/app/SportType/UpdateSportTrainingIntroduce`,payload.data)
+            return req
+        },
     }
 }
 export default SportHistory
