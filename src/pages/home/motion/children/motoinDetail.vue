@@ -83,7 +83,7 @@ export default {
     },
     //跳转到编辑页面
     toMotoinEdit(){
-      router.push({name:"MotoinEdit"})
+      router.push({name:"MotoinEdit",params:{infoVal:JSON.stringify(this.state.trainingcontent),videoVal:this.state.videoStr}})
     },
     //返回上一页面
     backPage() {
