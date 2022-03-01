@@ -27,72 +27,64 @@
   </div>
 </template>
 
-<script>
-import { useRouter } from "vue-router";
-import { reactive, toRefs, ref } from "vue";
-import PageHead from "../../../../components/pageHead/pageHead.vue";
-import router from '../../../../route';
-export default {
-  components: { PageHead },
-  setup() {
-    let router = useRouter();
-    let state = reactive({
-      trainingcontent:[
-        {
-          contenttitle:'训练目标',
-          contentmain:'训练目标训练目标训练目标训练目标'
-        },
-        {
-          contenttitle:'训练内容',
-          contentmain:'训练内容训练内容训练内容训练内容'
-        },
-        {
-          contenttitle:'训练规则',
-          contentmain:'训练规则训练规则训练规则训练规则'
-        }
-      ],
-      sportTypeName:'',
-      videoStr:'',
-      sportId:'',
-    });
-    //跳转
-    const tovideoDetail = () =>{      
-      router.push({ name: "UpVideo" });
+<script setup>
+import { onMounted ,reactive } from "@vue/runtime-core";
+import { useRoute,useRouter } from 'vue-router'
+import {useStore} from 'vuex'
+const route = useRoute()
+const router = useRouter()
+const store = useStore()
+let state = reactive({
+  trainingcontent:[
+    {
+      contenttitle:'训练目标',
+      contentmain:'训练目标训练目标训练目标训练目标'
+    },
+    {
+      contenttitle:'训练内容',
+      contentmain:'训练内容训练内容训练内容训练内容'
+    },
+    {
+      contenttitle:'训练规则',
+      contentmain:'训练规则训练规则训练规则训练规则'
     }
-    return { state,tovideoDetail};
-  },
-  mounted(){
-    this.getSportDetail(this.$route.params.sportId)
-  },
-  methods:{
-    VideotapeDetail(){
-      router.push({name:'VideotapeDetail'})
-    },
-    //得到详情
-    getSportDetail(sportId){
-      this.$store.dispatch({
-        type:'SportHistory/getSportDetail',
-        data:{
-          id:sportId
-        }
-      }).then((res) => {
-        console.log(res,"几点显示",res.result,"11111");
-        this.state.trainingcontent = res.result.trainingIntroduces;
-        this.state.sportTypeName = res.result.sportTypeName;
-        this.state.videoStr = res.result.videoStr;
-        this.state.sportId = res.result.id;
-      }).catch((err) => {});
-    },
-    //跳转到编辑页面
-    toMotoinEdit(){
-      router.push({name:"MotoinEdit",params:{infoVal:JSON.stringify(this.state.trainingcontent),videoVal:this.state.videoStr,sportId:this.state.sportId}})
-    },
-    //返回上一页面
-    backPage() {
-      history.back();
+  ],
+  sportTypeName:'',
+  videoStr:'',
+  sportId:'',
+});
+function tovideoDetail () {      
+  router.push({ name: "UpVideo" });
+}
+function VideotapeDetail(){
+  router.push({name:'VideotapeDetail'})
+}
+//得到详情
+function getSportDetail(sportId){
+  store.dispatch({
+    type:'SportHistory/getSportDetail',
+    data:{
+      id:sportId
     }
-  }
-};
+  }).then((res) => {
+    // console.log(res,"几点显示",res.result,"11111");
+    state.trainingcontent = res.result.trainingIntroduces;
+    state.sportTypeName = res.result.sportTypeName;
+    state.videoStr = res.result.videoStr;
+    state.sportId = res.result.id;
+  }).catch((err) => {});
+}
+//跳转到编辑页面
+function toMotoinEdit(){
+  router.push({name:"MotoinEdit",params:{infoVal:JSON.stringify(state.trainingcontent),videoVal:state.videoStr,sportId:state.sportId}})
+}
+//返回上一页面
+function backPage() {
+  history.back();
+}
+onMounted(() => {
+  getSportDetail(localStorage.getItem('sportId'))
+})
 </script>
 <style lang="scss" scoped>
 .videoupload {

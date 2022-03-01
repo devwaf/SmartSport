@@ -50,7 +50,11 @@ const route = useRoute()
 let message1 = ref('')
 let message2 = ref('')
 let message3 = ref('')
-let fileList = ref([])
+let fileList = ref([
+    {
+        url:''
+    }
+])
 function afterRead (file) {
     // 此时可以自行将文件上传至服务器
     console.log(file,"的手机开发");
@@ -77,7 +81,7 @@ function btnOk(){
 }
 onMounted(() => {
     let editData = JSON.parse(route.params.infoVal);
-    fileList.value.push(route.params.videoVal);
+    fileList.value[0].url = route.params.videoVal ;
     message1.value = editData[0].contentmain;
     message2.value = editData[1].contentmain;
     message3.value = editData[2].contentmain;

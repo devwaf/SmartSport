@@ -96,6 +96,7 @@ function clickSportData(){
 }
 function toMotoinDetail(item){ 
   router.push({ name: "MotoinDetail",params:{sportId:item.id}});
+  localStorage.setItem("sportId", item.id);
 }
 function goPage(){}
 // 今日运动
@@ -106,7 +107,7 @@ function getTodaySports(){
       userId:localStorage.getItem('userId')
     }
   }).then((res) => {
-    console.log(res,'今日运动');
+    // console.log(res,'今日运动');
     todaymovement.value = res.result
   }).catch((err) => {
     
