@@ -45,7 +45,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { useRoute,useRouter} from 'vue-router'
+const router = useRouter()
+const route = useRoute()
 const currentRate = ref(0);
 const text = computed(() => 
     {
@@ -56,6 +59,9 @@ function backPage() {
     history.back();
     // this.$router.go(-1);
 }
+onMounted(() => {
+    console.log(JSON.parse(route.params.hisContent));
+})
 </script>
 <style lang="scss" scoped>
 .headerStyle{

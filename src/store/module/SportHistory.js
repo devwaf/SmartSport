@@ -40,6 +40,11 @@ const SportHistory = {
             let req = await request.put(`/api/services/app/SportType/UpdateSportTrainingIntroduce`,payload.data)
             return req
         },
+        // 获取历史记录
+        async getSportHistoryVideo({state},payload) {
+            let req = await request.get(`/api/services/app/SportHistory/GetSportHistoryVideo`,payload.data)
+            return req
+        },
     }
 }
 export default SportHistory

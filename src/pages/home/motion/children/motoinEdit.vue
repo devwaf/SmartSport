@@ -7,36 +7,59 @@
             <div class="title">训练项目编辑</div>
             <div class="placeholders" @click="btnOk">确定</div>
         </div>
-        <div class="videoBox">
-            <span>参考视频：</span>
-            <van-uploader v-model="fileList" accept="video/*" :after-read="afterRead" />
+        <div class="infoBox">
+            <div class="introductionBox">
+                <van-field v-model="sportName" placeholder="请输入运动名称" label="运动名称" />
+                <van-field name="rate" label="难度星数">
+                    <template #input>
+                        <van-rate v-model="rate" />
+                    </template>
+                </van-field>
+                <van-field name="stepper" label="耗时">
+                    <template #input>
+                        <span style="margin-left:12px">分钟</span>
+                        <van-stepper v-model="timeVal" />
+                    </template>
+                </van-field>
+                <div class="imgBox">
+                    <span class="imgTitle">背景图片</span>
+                    <van-uploader v-model="fileList" multiple />
+                </div>
+            </div>
+            <div class="videoBox">
+                <span class="videoTitle">参考视频</span>
+                <van-uploader v-model="videoList" accept="video/*" :after-read="afterRead" />
+                <!-- <van-uploader v-model="videoList" accept="video/*">
+                    <van-button icon="plus" size="small" round type="primary">上传视频</van-button>
+                </van-uploader> -->
+            </div>
+            <van-cell-group inset class="inputBox">
+                <van-field
+                    v-model="message1"
+                    rows="3"
+                    autosize
+                    label="训练目标"
+                    type="textarea"
+                    placeholder="请输入留言"
+                />
+                <van-field
+                    v-model="message2"
+                    rows="3"
+                    autosize
+                    label="训练内容"
+                    type="textarea"
+                    placeholder="请输入留言"
+                />
+                <van-field
+                    v-model="message3"
+                    rows="3"
+                    autosize
+                    label="训练规则"
+                    type="textarea"
+                    placeholder="请输入留言"
+                />
+            </van-cell-group>
         </div>
-        <van-cell-group inset class="inputBox">
-            <van-field
-                v-model="message1"
-                rows="4"
-                autosize
-                label="训练目标"
-                type="textarea"
-                placeholder="请输入留言"
-            />
-            <van-field
-                v-model="message2"
-                rows="4"
-                autosize
-                label="训练内容"
-                type="textarea"
-                placeholder="请输入留言"
-            />
-            <van-field
-                v-model="message3"
-                rows="4"
-                autosize
-                label="训练规则"
-                type="textarea"
-                placeholder="请输入留言"
-            />
-        </van-cell-group>
     </div>
 </template>
 <script setup>
@@ -55,6 +78,15 @@ let fileList = ref([
         url:''
     }
 ])
+let videoList = ref([
+    {
+        url:'',
+        name:'等级考试'
+    }
+])
+let sportName = ref('')
+let rate = ref(4)
+let timeVal = ref(1);
 function afterRead (file) {
     // 此时可以自行将文件上传至服务器
     console.log(file,"的手机开发");
@@ -68,10 +100,14 @@ function btnOk(){
         type:'SportHistory/updateSportTrainingIntroduce',
         data:{
             id: route.params.sportId,
+            sportTypeName: sportName.value,
+            level: rate.value,
+            estimatedTime: timeVal.value,
             trainingObjectives: message1.value,
             trainingContent: message2.value,
             trainingRules: message3.value,
-            videoStr: fileList.value[0]
+            videoStr: videoList.value[0],
+            image: fileList.value[0],
         }
     }).then((res) => {
         router.go(-1)
@@ -80,11 +116,28 @@ function btnOk(){
     });
 }
 onMounted(() => {
-    let editData = JSON.parse(route.params.infoVal);
-    fileList.value[0].url = route.params.videoVal ;
-    message1.value = editData[0].contentmain;
-    message2.value = editData[1].contentmain;
-    message3.value = editData[2].contentmain;
+    store.dispatch({
+        type:'SportHistory/getSportDetail',
+        data:{
+            id:localStorage.getItem('sportId')
+        }
+    }).then((res) => {
+        // console.log(res,"几点显示",res.result,"11111");
+        let editData = res.result;
+        sportName.value = editData.sportTypeName;
+        rate.value = editData.level;
+        timeVal.value = editData.goalCount;
+        videoList.value[0].url = editData.videoStr;
+        message1.value = editData.trainingIntroduces[0].contentmain;
+        message2.value = editData.trainingIntroduces[1].contentmain;
+        message3.value = editData.trainingIntroduces[2].contentmain;
+    }).catch((err) => {});
+
+    // let editData = JSON.parse(route.params.infoVal);
+    // fileList.value[0].url = route.params.videoVal ;
+    // message1.value = editData[0].contentmain;
+    // message2.value = editData[1].contentmain;
+    // message3.value = editData[2].contentmain;
     // console.log(route.params.infoVal,"加速度快",editData,fileList.value);
 
 })
@@ -110,17 +163,48 @@ onMounted(() => {
             margin-right: 18px;
         }
     }
-    .videoBox{
-        background: #ffffff;
-        margin: 10px 18px;
-        padding:10px 16px;
-        border-radius: 5px;
-        font-size: 14px;
-        color: #646566;
+    .infoBox{
+        height: calc(100vh - 50px);
+        overflow: auto;
+        .introductionBox{
+            background: #ffffff;
+            margin: 10px 18px;
+            // padding:10px 18px 0;
+            border-radius: 5px;
+            .imgBox{
+                display: flex;
+                align-items: center;
+                margin: 10px 18px;
+                // padding:10px 16px;
+                border-radius: 5px;
+                font-size: 14px;
+                color: #646566;
+                .imgTitle{
+                    margin-right:12px;
+                }
+            }
+        }
+        .videoBox{
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            margin: 10px 18px;
+            padding:10px 16px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #646566;
+            .videoTitle{
+                margin-right:12px;
+            }
+        }
+        .inputBox{
+            border-top: 1px solid #f5f5f5;
+            border-bottom: 1px solid #f5f5f5;
+        }
     }
-    .inputBox{
-        border-top: 1px solid #f5f5f5;
-        border-bottom: 1px solid #f5f5f5;
-    }
+}
+/deep/.van-field__control:read-only {
+    display: flex;
+    flex-direction: row-reverse;
 }
 </style>
