@@ -25,7 +25,7 @@
         <div class="textDes">视频时长-05:00:00</div>
         <div class="btnBox">
           <div @click="show = false" class="btnFalse">否</div>
-          <div @click="toTestDetial" class="btnTrue">是</div>
+          <div @click="toTestDetial()" class="btnTrue">是</div>
         </div>
       </div>
     </van-action-sheet>
@@ -71,8 +71,9 @@ export default {
     return { onClickLeft, ...state,show,actions,onSelect,};
   },
   methods:{
-    toTestDetial(){
-      router.push({name:'TestDetial'})
+    toTestDetial(hisItem){
+      // router.push({name:'TestDetial'})
+      router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
     }
   }
 };

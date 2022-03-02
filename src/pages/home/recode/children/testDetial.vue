@@ -60,7 +60,7 @@ function backPage() {
     // this.$router.go(-1);
 }
 onMounted(() => {
-    console.log(JSON.parse(route.params.hisContent));
+    // console.log(JSON.parse(route.params.hisContent));
 })
 </script>
 <style lang="scss" scoped>
