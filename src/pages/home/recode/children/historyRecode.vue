@@ -7,13 +7,22 @@
             <div class="title">历史记录</div>
             <div class="placeholder"></div>
         </div>
-        <div class="selectBox">
+        <!-- <div class="selectBox">
             <select class="selectType">
                 <option value ="全部">全部</option>
                 <option value ="俯卧撑">俯卧撑</option>
                 <option value="运球">运球</option>
                 <option value="高抬腿">高抬腿</option>
             </select>
+        </div> -->
+        <div class="search">
+            <van-dropdown-menu active-color="#1989fa">
+                <van-dropdown-item
+                v-model="state.value1"
+                :options="state.option1"
+                placeholder="1"
+                />
+            </van-dropdown-menu>
         </div>
         <div class="selectDataBox">
             <div class="selectData">
@@ -34,8 +43,9 @@
                 <span class="selectTitle">2017-08-08</span>
             </div>
         </div>
-        <div class="contentBig" v-for="(item,index) in 3" :key="index">
-            <div class="content">
+        <div class="contentBig">
+             <!-- v-for="(item,index) in 3" :key="index" -->
+            <!-- <div class="content">
                 <video style="width:90px;height:90px" src="movie.ogg" controls=""></video>
                 <span class="text">视频3.MP4</span>
             </div>
@@ -46,12 +56,47 @@
             <div class="content">
                 <video style="width:90px;height:90px" src="movie.ogg" controls=""></video>
                 <span class="text">视频5.MP4</span>
+            </div> -->
+            <div class="content"  @click="TestDetial(hisItem)" v-for="(hisItem,hisIndex) in historyVideoList" :key="hisIndex">
+                <!-- <video style="width:90px;height:90px" :src="hisItem.fileStr" controls=""></video> -->
+                <van-image width="90" height="90" :src="hisItem.videoImage" />
+                <span class="text">{{hisItem.videoName}}</span>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
+import { ref } from "@vue/reactivity";
+import { onMounted } from "@vue/runtime-core";
+import { useStore } from 'vuex'
+const store = useStore()
+
+let state = ref({
+    value1 : 1,
+    option1 : [
+        { text: "项目1", value: 0 },
+        { text: "项目2", value: 1 },
+        { text: "项目3", value: 2 },
+    ],
+})
+let historyVideoList = ref([])
+onMounted(() => {
+    store.dispatch({
+        type:'SportHistory/getSportTypeName'
+    }).then((res) => {
+        state.value.option1 = JSON.parse(JSON.stringify(res.result).replace(/label/g,'text'))
+    }).catch((err) => {});
+
+    store.dispatch({
+        type:'SportHistory/getSportHistoryVideo',
+        data:{}
+    }).then((res) => {
+        historyVideoList.value = res.result
+    }).catch((err) => {
+        
+    });
+})
 function backPage() {
     history.back();
     // this.$router.go(-1);
@@ -73,17 +118,26 @@ function backPage() {
         width: 40px;
     }
 }
-.selectBox{
-    display: flex;
-    justify-content: center;
-    .selectType{
-        width: 94%;
-        height: 36px;
-        margin-top: 18px;
-        background: rgba(183, 183, 183, 0.2);
-        border: 0;
-        padding: 0 15px;
-        border-radius: 18px;
+// .selectBox{
+//     display: flex;
+//     justify-content: center;
+//     .selectType{
+//         width: 94%;
+//         height: 36px;
+//         margin-top: 18px;
+//         background: rgba(183, 183, 183, 0.2);
+//         border: 0;
+//         padding: 0 15px;
+//         border-radius: 18px;
+//     }
+// }
+.search {
+    margin: 10px 0;
+    ::v-deep .van-dropdown-menu__item {
+      background-color: #f1f1f1;
+      height: 36px;
+      margin:5px 16px;
+      border-radius: 50px;
     }
 }
 .selectDataBox{

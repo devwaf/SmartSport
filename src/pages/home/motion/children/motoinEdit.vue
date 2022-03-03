@@ -23,7 +23,7 @@
                 </van-field>
                 <div class="imgBox">
                     <span class="imgTitle">背景图片</span>
-                    <van-uploader v-model="fileList" multiple />
+                    <van-uploader v-model="imgList" multiple :after-read="afterReadImg"/>
                 </div>
             </div>
             <div class="videoBox">
@@ -73,7 +73,7 @@ const route = useRoute()
 let message1 = ref('')
 let message2 = ref('')
 let message3 = ref('')
-let fileList = ref([
+let imgList = ref([
     {
         url:''
     }
@@ -81,15 +81,37 @@ let fileList = ref([
 let videoList = ref([
     {
         url:'',
-        name:'等级考试'
+        // name:'等级考试'
     }
 ])
 let sportName = ref('')
 let rate = ref(4)
 let timeVal = ref(1);
-function afterRead (file) {
+function afterRead (files) {
     // 此时可以自行将文件上传至服务器
-    console.log(file,"的手机开发");
+    console.log(files,"的手机开发");
+    let fileVal = new FormData();
+    fileVal.append('file',files.file);
+    fileVal.append('sportType',route.params.sportId)
+    store.dispatch({
+        type:'SportHistory/fileUpload',
+        data:fileVal
+    }).then((res) => {
+        // console.log(res,"阿克苏");
+        videoList.value[0] = res.result.path;
+    }).catch((err) => {});
+}
+function afterReadImg(files) {
+    let fileVal = new FormData();
+    fileVal.append('file',files.file);
+    fileVal.append('sportType',route.params.sportId)
+    store.dispatch({
+        type:'SportHistory/fileUpload',
+        data:fileVal
+    }).then((res) => {
+        // console.log(res,"阿克苏");
+        imgList.value[0] = res.result.path;
+    }).catch((err) => {});
 }
 
 function backPage(){
@@ -107,7 +129,7 @@ function btnOk(){
             trainingContent: message2.value,
             trainingRules: message3.value,
             videoStr: videoList.value[0],
-            image: fileList.value[0],
+            image: imgList.value[0],
         }
     }).then((res) => {
         router.go(-1)
@@ -134,11 +156,11 @@ onMounted(() => {
     }).catch((err) => {});
 
     // let editData = JSON.parse(route.params.infoVal);
-    // fileList.value[0].url = route.params.videoVal ;
+    // imgList.value[0].url = route.params.videoVal ;
     // message1.value = editData[0].contentmain;
     // message2.value = editData[1].contentmain;
     // message3.value = editData[2].contentmain;
-    // console.log(route.params.infoVal,"加速度快",editData,fileList.value);
+    // console.log(route.params.infoVal,"加速度快",editData,imgList.value);
 
 })
 </script>

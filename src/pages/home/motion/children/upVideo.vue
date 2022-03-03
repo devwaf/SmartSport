@@ -4,8 +4,8 @@
     <div class="search">
       <van-dropdown-menu active-color="#1989fa">
         <van-dropdown-item
-          v-model="value1"
-          :options="option1"
+          v-model="state.value1"
+          :options="state.option1"
           placeholder="1"
         />
       </van-dropdown-menu>
@@ -44,13 +44,13 @@ export default {
   },
   setup() {
     let router = useRouter()
-    const state = reactive({
-    value1 : 0,
-    option1 : [
-      { text: "项目1", value: 0 },
-      { text: "项目2", value: 1 },
-      { text: "项目3", value: 2 },
-    ],
+    let state = reactive({
+      value1 : 1,
+      option1 : [
+        { text: "项目1", value: 0 },
+        { text: "项目2", value: 1 },
+        { text: "项目3", value: 2 },
+      ],
     })
       // 返回上一级
     const onClickLeft = () => history.back()
@@ -68,12 +68,25 @@ export default {
       show.value = false;
       Toast(item.name);
     };
-    return { onClickLeft, ...state,show,actions,onSelect,};
+    return { onClickLeft, state,show,actions,onSelect,};
+  },
+  mounted(){
+    this.getAllSportName()
   },
   methods:{
     toTestDetial(hisItem){
       // router.push({name:'TestDetial'})
       router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
+    },
+    getAllSportName(){
+      this.$store.dispatch({
+        type:'SportHistory/getSportTypeName'
+      }).then((res) => {
+        // console.log(res.result,'项目名称');
+        this.state.option1 = JSON.parse(JSON.stringify(res.result).replace(/label/g,'text'))
+      }).catch((err) => {
+        
+      });
     }
   }
 };

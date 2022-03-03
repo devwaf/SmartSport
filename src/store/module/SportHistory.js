@@ -45,6 +45,16 @@ const SportHistory = {
             let req = await request.get(`/api/services/app/SportHistory/GetSportHistoryVideo`,payload.data)
             return req
         },
+        //获取项目类型名称
+        async getSportTypeName({state},payload) {
+            let req = await request.get(`/api/services/app/SportType/GetSportTypeName`,payload.data)
+            return req
+        },
+        //文件上传
+        async fileUpload({state},payload) {
+            let req = await request.post(`/api/File/FileUpload`,payload.data)
+            return req
+        },
     }
 }
 export default SportHistory
