@@ -55,6 +55,11 @@ const SportHistory = {
             let req = await request.post(`/api/File/FileUpload`,payload.data)
             return req
         },
+        //创建运动历史
+        async createHistory({state},payload) {
+            let req = await request.post(`/api/services/app/SportHistory/CreateHistory`,payload.data)
+            return req
+        },
     }
 }
 export default SportHistory

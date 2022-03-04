@@ -57,12 +57,15 @@
                 <video style="width:90px;height:90px" src="movie.ogg" controls=""></video>
                 <span class="text">视频5.MP4</span>
             </div> -->
-            <div class="content"  @click="TestDetial(hisItem)" v-for="(hisItem,hisIndex) in historyVideoList" :key="hisIndex">
+            <div class="content"  @click="TestDetial(hisItem.fileStr)" v-for="(hisItem,hisIndex) in historyVideoList" :key="hisIndex">
                 <!-- <video style="width:90px;height:90px" :src="hisItem.fileStr" controls=""></video> -->
                 <van-image width="90" height="90" :src="hisItem.videoImage" />
                 <span class="text">{{hisItem.videoName}}</span>
             </div>
         </div>
+        <!-- <div>
+            <video :src="videoUrl"></video>
+        </div> -->
     </div>
 </template>
 
@@ -81,6 +84,7 @@ let state = ref({
     ],
 })
 let historyVideoList = ref([])
+let videoUrl = ref('')
 onMounted(() => {
     store.dispatch({
         type:'SportHistory/getSportTypeName'
@@ -100,6 +104,9 @@ onMounted(() => {
 function backPage() {
     history.back();
     // this.$router.go(-1);
+}
+function TestDetial(url){
+    // videoUrl.value = url;
 }
 </script>
 <style lang="scss" scoped>
@@ -154,15 +161,22 @@ function backPage() {
 }
 .contentBig{
     display: flex;
+    flex-wrap:wrap;
+    // justify-content: space-between;
     margin: 15px 20px;
+    width: 100%;
     .content{
+        width: 33%;
         display: flex;
         font-size: 14px;
         flex-direction: column;
-        margin-right: 32.5px;
+        // margin:0 13.5px;
         .text{
             text-align: center;
             padding-top: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 90px;
         }
     }
 }

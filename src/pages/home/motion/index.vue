@@ -28,6 +28,7 @@
             :key="index"
             @click="toMotoinDetail(item)"
           >
+            <img :src="item.image" alt="" class="bg-image">
             <div class="programname">{{ item.sportTypeName }}</div>
             <div class="difficulty">
               难度
@@ -203,10 +204,20 @@ onMounted( async () => {
     }
     .trainingprogramcontent {
       .programSty {
+        position: relative;
         padding: 10px;
-        background-image: url("../../../assets/push-up.png");
-        background-size: 100% 100%;
+        // background-image: url("../../../assets/push-up.png");
+        // background-size: 100% 100%;
         margin-bottom: 10px;
+        .bg-image{
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          z-index: -1;
+        } 
         .programname {
           color: #686868;
           margin: 6px 0;
@@ -229,15 +240,15 @@ onMounted( async () => {
         justify-content: center;
         align-items: center;
       }
-      .programSty:nth-child(2) {
-        background-image: url("../../../assets/Highleglift.png");
-      }
-      .programSty:nth-child(3) {
-        background-image: url("../../../assets/Dribble.png");
-      }
-      .programSty:nth-child(4) {
-        background-image: url("../../../assets/Highleglift.png");
-      }
+      // .programSty:nth-child(2) {
+      //   background-image: url("../../../assets/Highleglift.png");
+      // }
+      // .programSty:nth-child(3) {
+      //   background-image: url("../../../assets/Dribble.png");
+      // }
+      // .programSty:nth-child(4) {
+      //   background-image: url("../../../assets/Highleglift.png");
+      // }
     }
   }
 }

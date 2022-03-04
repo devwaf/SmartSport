@@ -1,22 +1,93 @@
 <template>
   <!-- 录像界面 -->
   <div class="pagecontainer">
-    <PageHead title="开始训练" />
+    <!-- <PageHead title="开始训练" />
+    <el-button @click="stopMediaStream">save</el-button> -->
+    <div class="headerStyle">
+        <div id="backSvg" @click="backPage" >
+            <svg t="1644802156386" style="width:20px;height:20px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6632" width="128" height="128"><path d="M671.968176 911.99957c-12.287381 0-24.576482-4.67206-33.951566-14.047144L286.048434 545.984249c-18.751888-18.719204-18.751888-49.12028 0-67.872168L638.016611 126.111222c18.751888-18.751888 49.12028-18.751888 67.872168 0 18.751888 18.719204 18.751888 49.12028 0 67.872168l-318.016611 318.047574L705.888778 830.047574c18.751888 18.751888 18.751888 49.12028 0 67.872168C696.544658 907.32751 684.255557 911.99957 671.968176 911.99957z" p-id="6633" fill="#ffffff"></path></svg>
+        </div>
+        <div class="title">开始训练</div>
+        <div class="placeholders" id="placeholders" @click="stopMediaStream">保存</div>
+    </div>
   </div>
 </template>
 
 <script>
-import { reactive, ref } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import PageHead from "../../../../components/pageHead/pageHead.vue";
+let chunksUrl = []
+// import {useStore} from 'vuex'
+// const store = useStore()
 export default {
   components: { PageHead },
   setup() {
-    return {};
+    return {
+      childView:null,
+      mediaRecorder:null,
+      isBack:false,
+      videoUrl:"",
+    };
   },
   mounted(){
     this.crteatWebView()
+    window.addEventListener("message",(evt)=>{
+      console.log(evt.data,"xxxx");
+      if(evt.data==="ok"){
+        const Video = this.childView.contentDocument.querySelector("video")
+        this.startMediaStream(Video.srcObject)
+      }
+    },false)
+    
+    // document.getElementById('placeholders').addEventListener('click',
+    //   // this.uploadVideo
+    //   function(){
+    //     setTimeout(() => {
+    //       const a = document.createElement("a")
+    //       a.href = this.videoUrl
+    //       a.download = "test.mp4"
+    //       a.click()
+    //       console.log(a)
+    //     }, 1000);
+    //   }
+    // )
   },
   methods:{
+    uploadVideo(){
+      console.log(121212,this.videoUrl);
+      // let fileVal = new FormData();
+      // fileVal.append('file',this.videoUrl);
+      // fileVal.append('sportType',1)
+      // this.$store.dispatch({
+      //   type:'SportHistory/fileUpload',
+      //   data:fileVal
+      // }).then((res)=>{
+      //   console.log(res.result,"都是数据库");
+      // })
+      let fileVal = new FormData();
+      let strVal = new Date().valueOf()+'.mp4'
+      let file = new File(chunksUrl,strVal,{type: "video/mp4"})
+      console.log(file);
+      fileVal.append('file',file);
+      fileVal.append('sportType',2)
+      this.$store.dispatch({
+        type:'SportHistory/fileUpload',
+        data:fileVal
+      }).then((res)=>{
+        console.log(res.result,"都是数据库");
+        this.$store.dispatch({
+          type:'SportHistory/createHistory',
+          data:{
+            sportTypeName:'俯卧撑',
+            effectiveNum:0,
+            fileStr:res.result.path,
+            videoName:strVal,
+          }
+        }).then((res1)=>{
+          console.log(res1,"就是打开");
+        })
+      })
+    },
     crteatWebView(){
       if(window.plus){
         // const w = plus.webview.create('/static/fuwocheng.html',"motion_view",{
@@ -53,6 +124,7 @@ export default {
                 }
               );
               w.show();
+              this.childView = w
             }
           },
           function (e) {
@@ -62,8 +134,65 @@ export default {
       }else{
 
         console.log("请在h5 环境下运行");
-
+        const frame = document.createElement("iframe")
+        frame.width = "100%"
+        frame.height = '100%'
+        frame.src = "static/fuwocheng.html"
+        document.querySelector(".pagecontainer").appendChild(frame)
+        this.childView = frame
+        // setTimeout(()=>{
+        //       const Video = this.childView.contentDocument.querySelector("video")
+        //   this.startMediaStream(Video.srcObject)
+        // },2000)
       }
+    },
+    stopMediaStream(){
+      this.mediaRecorder.stop()
+      // setTimeout(() => {
+      //   console.log(299999222,this.videoUrl);
+      //   console.log(299999222,url);
+      // }, 5000);
+      setTimeout(() => {
+        this.uploadVideo()
+      }, 2000);
+    },
+    startMediaStream(stream){
+      let _this=this
+      let chunks = []
+      let mediaRecorder = new MediaRecorder(stream,{mimeType:"video/webm;codecs=vp8,opus"})
+      this.mediaRecorder = mediaRecorder
+      mediaRecorder.ondataavailable = (evt)=>{
+          console.log(evt,"ondataavailable");
+          chunks.push(evt.data)
+      }
+      mediaRecorder.onstop = function(e) {
+          console.log("data available after MediaRecorder.stop() called.");
+          
+          var audio = document.createElement('video');
+          audio.controls = true;
+          var blob = new Blob(chunks);
+          _this.videoUrl = window.URL.createObjectURL(blob);
+          console.log(_this.videoUrl,"asd是多少",blob);
+          chunksUrl = chunks;
+          // url = this.videoUrl
+          // audio.src = this.videoUrl;
+          // const a = document.createElement("a")
+          // a.href = this.videoUrl
+          // a.download = "test.mp4"
+          // a.click()
+          // console.log(a)
+          // return
+          
+
+
+          console.log("录像停止");
+          mediaRecorder.start()
+      }
+      mediaRecorder.start();
+    },
+    //返回上一页面
+    backPage() {
+      history.back();
     }
   }
 };
@@ -72,5 +201,21 @@ export default {
 .pagecontainer{
   width: 100%;
   height: 100%;
+  .headerStyle{
+    height: 44px;
+    background:#8B64F1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding:0 18px;
+    .title{
+        color: #ffffff;
+        font-size: 18px;
+    }
+    .placeholders{
+      color: #ffffff;
+      width: 40px;
+    }
+  }
 }
 </style>
