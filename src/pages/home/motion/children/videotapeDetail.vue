@@ -115,16 +115,25 @@ export default {
               //权限被允许
               //调用依赖获取定位权限的代码
               //alert('允许!!! ');
-              const w = plus.webview.create(
-                "static/fuwocheng.html",
-                "motion_view",
-                {
-                  width: "100%",
-                  height: "100%",
-                }
-              );
-              w.show();
-              this.childView = w
+              console.log("请在h5 环境下运行");
+              const frame = document.createElement("iframe")
+              frame.width = "100%"
+              frame.height = '100%'
+              frame.src = "static/fuwocheng.html"
+              document.querySelector(".pagecontainer").appendChild(frame)
+              this.childView = frame
+
+              // const w = plus.webview.create(
+              //   "static/fuwocheng.html",
+              //   "motion_view",
+              //   {
+              //     width: "100%",
+              //     height: "100%",
+              //     top:"45px"
+              //   }
+              // );
+              // w.show();
+              // this.childView = w
             }
           },
           function (e) {

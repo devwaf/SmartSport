@@ -128,8 +128,8 @@ function btnOk(){
             trainingObjectives: message1.value,
             trainingContent: message2.value,
             trainingRules: message3.value,
-            videoStr: videoList.value[0],
-            image: imgList.value[0],
+            videoStr: videoList.value[0].url,
+            image: imgList.value[0].url,
         }
     }).then((res) => {
         router.go(-1)
@@ -150,6 +150,7 @@ onMounted(() => {
         rate.value = editData.level;
         timeVal.value = editData.goalCount;
         videoList.value[0].url = editData.videoStr;
+        imgList.value[0].url = editData.image;
         message1.value = editData.trainingIntroduces[0].contentmain;
         message2.value = editData.trainingIntroduces[1].contentmain;
         message3.value = editData.trainingIntroduces[2].contentmain;
