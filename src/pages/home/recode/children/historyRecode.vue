@@ -16,11 +16,12 @@
             </select>
         </div> -->
         <div class="search">
-            <van-dropdown-menu active-color="#1989fa">
+            <van-dropdown-menu active-color="#1989fa" >
                 <van-dropdown-item
                 v-model="state.value1"
                 :options="state.option1"
                 placeholder="1"
+                @change="changeVal(value)"
                 />
             </van-dropdown-menu>
         </div>
@@ -37,10 +38,10 @@
                 <svg t="1644806561625" style="width:13px;height:13px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7540" width="128" height="128"><path d="M399.786667 143.786667L146.346667 397.226667c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.986667 0-48.213334l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.56 0 48.213334z" fill="#4C4C4C" p-id="7541"></path><path d="M375.466667 938.666667c-18.773333 0-34.133333-15.36-34.133334-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133334-34.133334s34.133333 15.36 34.133333 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133333 34.133334zM624.213333 880.213333l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.986667 0 48.213334l-253.44 253.44c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.56 0-48.213334z" fill="#4C4C4C" p-id="7542"></path><path d="M648.533333 85.333333c18.773333 0 34.133333 15.36 34.133334 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133334 34.133334s-34.133333-15.36-34.133333-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133333-34.133334z" fill="#4C4C4C" p-id="7543"></path></svg>
                 <span class="selectTitle">日期</span>
             </div>
-            <div class="selectData">
+            <div class="selectData" @click="timeSelected">
                 <!-- <svg t="1644806561625" style="width:13px;height:13px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7540" width="128" height="128"><path d="M399.786667 143.786667L146.346667 397.226667c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.986667 0-48.213334l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.56 0 48.213334z" fill="#4C4C4C" p-id="7541"></path><path d="M375.466667 938.666667c-18.773333 0-34.133333-15.36-34.133334-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133334-34.133334s34.133333 15.36 34.133333 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133333 34.133334zM624.213333 880.213333l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.986667 0 48.213334l-253.44 253.44c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.56 0-48.213334z" fill="#4C4C4C" p-id="7542"></path><path d="M648.533333 85.333333c18.773333 0 34.133333 15.36 34.133334 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133334 34.133334s-34.133333-15.36-34.133333-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133333-34.133334z" fill="#4C4C4C" p-id="7543"></path></svg> -->
                 <svg t="1644810896742" style="width:15px;height:13px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="8350" width="128" height="128"><path d="M725.333333 170.666667h74.709334C864.853333 170.666667 917.333333 223.189333 917.333333 288.096V799.893333C917.333333 864.757333 864.832 917.333333 800.042667 917.333333H223.957333C159.146667 917.333333 106.666667 864.810667 106.666667 799.904V288.106667C106.666667 223.242667 159.168 170.666667 223.957333 170.666667H298.666667v-32a32 32 0 0 1 64 0v32h298.666666v-32a32 32 0 0 1 64 0v32z m0 64v32a32 32 0 0 1-64 0v-32H362.666667v32a32 32 0 0 1-64 0v-32h-74.709334A53.354667 53.354667 0 0 0 170.666667 288.096V799.893333A53.301333 53.301333 0 0 0 223.957333 853.333333h576.085334A53.354667 53.354667 0 0 0 853.333333 799.904V288.106667A53.301333 53.301333 0 0 0 800.042667 234.666667H725.333333z m-10.666666 224a32 32 0 0 1 0 64H309.333333a32 32 0 0 1 0-64h405.333334zM586.666667 618.666667a32 32 0 0 1 0 64H309.333333a32 32 0 0 1 0-64h277.333334z" p-id="8351"></path></svg>
-                <span class="selectTitle">2017-08-08</span>
+                <span class="selectTitle">{{dateVal||'时间筛选'}}</span>
             </div>
         </div>
         <div class="contentBig">
@@ -66,6 +67,19 @@
         <!-- <div>
             <video :src="videoUrl"></video>
         </div> -->
+
+
+        <van-popup v-model:show="show" position="bottom" :style="{ height: '40%' }">
+            <van-datetime-picker
+                v-model="currentDate"
+                type="date"
+                title="时间选择"
+                :columns-order="[ 'year','month', 'day']"
+                @confirm="btnOk"
+                @cancel='btnCancel'
+            />
+                <!-- :formatter="formatter" -->
+        </van-popup>
     </div>
 </template>
 
@@ -88,22 +102,72 @@ let state = ref({
 })
 let historyVideoList = ref([])
 let videoUrl = ref('')
+let dateVal = ref('')
+const show = ref(false);
+// const showPopup = () => {
+//     show.value = true;
+// };
+const currentDate = ref(new Date());
+const formatter = (type, val) => {
+    if (type === 'year') {
+    return val + '年';
+    }
+    if (type === 'month') {
+    return val + '月';
+    }
+    if (type === 'day') {
+    return val + '日';
+    }
+    return val;
+};
 onMounted(() => {
     store.dispatch({
         type:'SportHistory/getSportTypeName'
     }).then((res) => {
         state.value.option1 = JSON.parse(JSON.stringify(res.result).replace(/label/g,'text'))
+        state.value.option1.unshift({
+            text:'全部',
+            value:''
+        })
     }).catch((err) => {});
-
+    getSportHistoryVideo()
+    
+})
+function timeSelected(){
+    show.value = true;
+}
+function getSportHistoryVideo(){
     store.dispatch({
         type:'SportHistory/getSportHistoryVideo',
-        data:{}
+        data:{
+            sportType:state.value.value1,
+            time:dateVal.value,
+            IsOrderByDescending:true
+        }
     }).then((res) => {
         historyVideoList.value = res.result
     }).catch((err) => {
         
     });
-})
+}
+function formDate(time){
+    let year = time.getFullYear();
+    let month = time.getMonth()+1;
+    let day = time.getDate();
+    return year+'-'+month+'-'+day
+}
+function btnOk(value){
+    dateVal.value = formDate(value)
+    show.value = false;
+    getSportHistoryVideo()
+}
+function btnCancel(){
+    show.value = false;
+}
+function changeVal(value){
+    // console.log(value,"改吧");
+    getSportHistoryVideo()
+}
 function backPage() {
     history.back();
     // this.$router.go(-1);
@@ -164,16 +228,20 @@ function TestDetial(hisItem){
     }
 }
 .contentBig{
-    display: flex;
-    flex-wrap:wrap;
+    // display: flex;
+    // flex-wrap:wrap;
     // justify-content: space-between;
     margin: 15px 20px;
     width: 100%;
+    height: calc(100vh - 152px);
+    overflow-y: auto;
     .content{
         width: 33%;
-        display: flex;
+        // display: flex;
+        display: inline-flex;
         font-size: 14px;
         flex-direction: column;
+        height: 130px;
         // margin:0 13.5px;
         .text{
             text-align: center;

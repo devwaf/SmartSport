@@ -16,6 +16,7 @@
 <script>
 import { nextTick, reactive, ref } from "vue";
 import PageHead from "../../../../components/pageHead/pageHead.vue";
+import {Dialog} from 'vant'
 let chunksUrl = []
 // import {useStore} from 'vuex'
 // const store = useStore()
@@ -162,7 +163,7 @@ export default {
         this.mediaRecorder.stop()
         setTimeout(() => {
           this.uploadVideo()
-        }, 2000);
+        }, 1000);
       })
     },
     startMediaStream(stream){

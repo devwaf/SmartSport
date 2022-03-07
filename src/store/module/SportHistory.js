@@ -42,7 +42,7 @@ const SportHistory = {
         },
         // 获取历史记录
         async getSportHistoryVideo({state},payload) {
-            let req = await request.get(`/api/services/app/SportHistory/GetSportHistoryVideo`,payload.data)
+            let req = await request.get(`/api/services/app/SportHistory/GetSportHistoryVideo?${qs.stringify(payload.data)}`)
             return req
         },
         //获取项目类型名称
