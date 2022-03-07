@@ -7,7 +7,7 @@
             <div class="title">检测详情</div>
             <div class="placeholder"></div>
         </div>
-        <video style="width:100%;height:208px" src="movie.ogg" controls=""></video>
+        <video style="width:100%;height:208px" :src="videoUrl" controls=""></video>
         <div class="progressBox">
             <van-circle
                 class="circleBox"
@@ -50,6 +50,7 @@ import { useRoute,useRouter} from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 const currentRate = ref(0);
+let videoUrl = ref('');
 const text = computed(() => 
     {
         return `<div style="color:#8B64F1;font-size:25px">${currentRate.value.toFixed(0)}%</div><div style="font-size:13px;margin-top:3px">已完成检测</div>`
@@ -60,7 +61,9 @@ function backPage() {
     // this.$router.go(-1);
 }
 onMounted(() => {
-    // console.log(JSON.parse(route.params.hisContent));
+    console.log(JSON.parse(route.params.hisContent));
+    let paramsVal = JSON.parse(route.params.hisContent);
+    videoUrl.value = paramsVal.fileStr;
 })
 </script>
 <style lang="scss" scoped>

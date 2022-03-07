@@ -57,7 +57,7 @@
                 <video style="width:90px;height:90px" src="movie.ogg" controls=""></video>
                 <span class="text">视频5.MP4</span>
             </div> -->
-            <div class="content"  @click="TestDetial(hisItem.fileStr)" v-for="(hisItem,hisIndex) in historyVideoList" :key="hisIndex">
+            <div class="content"  @click="TestDetial(hisItem)" v-for="(hisItem,hisIndex) in historyVideoList" :key="hisIndex">
                 <!-- <video style="width:90px;height:90px" :src="hisItem.fileStr" controls=""></video> -->
                 <van-image width="90" height="90" :src="hisItem.videoImage" />
                 <span class="text">{{hisItem.videoName}}</span>
@@ -73,6 +73,9 @@
 import { ref } from "@vue/reactivity";
 import { onMounted } from "@vue/runtime-core";
 import { useStore } from 'vuex'
+import { useRoute,useRouter} from 'vue-router'
+const route = useRoute()
+const router = useRouter()
 const store = useStore()
 
 let state = ref({
@@ -105,8 +108,9 @@ function backPage() {
     history.back();
     // this.$router.go(-1);
 }
-function TestDetial(url){
+function TestDetial(hisItem){
     // videoUrl.value = url;
+    router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
 }
 </script>
 <style lang="scss" scoped>

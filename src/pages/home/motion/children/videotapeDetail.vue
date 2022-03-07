@@ -156,14 +156,14 @@ export default {
       }
     },
     stopMediaStream(){
-      this.mediaRecorder.stop()
-      // setTimeout(() => {
-      //   console.log(299999222,this.videoUrl);
-      //   console.log(299999222,url);
-      // }, 5000);
-      setTimeout(() => {
-        this.uploadVideo()
-      }, 2000);
+      Dialog.confirm({
+        title:'是否确定保存该录像视频？'
+      }).then(() =>{
+        this.mediaRecorder.stop()
+        setTimeout(() => {
+          this.uploadVideo()
+        }, 2000);
+      })
     },
     startMediaStream(stream){
       let _this=this
