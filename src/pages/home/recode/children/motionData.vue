@@ -26,7 +26,6 @@
 <script setup>
 // import { onMounted } from '@vue/runtime-core';
 import {ref,onMounted} from 'vue'
-// import * as echarts from 'echarts';
 import F2 from '@antv/f2';
 import { useStore } from 'vuex'
 const store = useStore()
@@ -77,9 +76,7 @@ function getAllMonthCount(){
     store.dispatch({
         type:'SportHistory/getAllMonthCount'
     }).then((res) => {
-        var myChart = echarts.init(document.getElementById('main'));
         let months = ['一月', '二月', '三月', '四月', '五月', '六月','七月','八月','九月','十月','十一月','十二月']
-        console.log(res.result);
         let data = []
         res.result.forEach(monit=>{
             monit.data.forEach((d,month)=>{
@@ -91,7 +88,6 @@ function getAllMonthCount(){
                 })
             })
         })
-        // console.log(JSON.stringify(data));
         renderF2(data)
         return
         myChart.setOption({
@@ -135,7 +131,6 @@ function getAllMonthCount(){
             ]
         });
     }).catch((err) => {
-        
     });
 }
 function backPage() {
@@ -143,7 +138,6 @@ function backPage() {
     // this.$router.go(-1);
 }
 function renderF2(data){
-
     const chart = new F2.Chart({
         id: 'main',
         pixelRatio: window.devicePixelRatio
@@ -181,10 +175,16 @@ function renderF2(data){
             return textCfg;
         }
     });
+   
     chart.line().position('month*value').color("name",(value)=>{
         let index = data.findIndex(d=>d.name === value)
         return data[index].color
     })
+    // chart.line().position('month*value').color("name",(value)=>{
+    //     let index = data.findIndex(d=>d.name === value)
+    //     console.log(data[index].color);
+    //     return data[index].color
+    // })
     chart.render();
 }
 
