@@ -7,7 +7,8 @@
             <div class="title">运动数据</div>
             <div class="placeholder"></div>
         </div>
-        <div class="echartsBox" id="main" style="width:100%;height:287px"></div>
+        <canvas id="main" style="width:100%;height:287px"></canvas>
+        <!-- <div class="echartsBox" id="main" style="width:100%;height:287px"></div> -->
         <div class="describeBigBox">
             <div class="describeBox" v-for="(item,index) in sportData" :key="index">
                 <span>{{item.name}}</span>
@@ -25,7 +26,8 @@
 <script setup>
 // import { onMounted } from '@vue/runtime-core';
 import {ref,onMounted} from 'vue'
-import * as echarts from 'echarts';
+// import * as echarts from 'echarts';
+import F2 from '@antv/f2';
 import { useStore } from 'vuex'
 const store = useStore()
 // import router from '../../../../route/index'
@@ -76,6 +78,22 @@ function getAllMonthCount(){
         type:'SportHistory/getAllMonthCount'
     }).then((res) => {
         var myChart = echarts.init(document.getElementById('main'));
+        let months = ['一月', '二月', '三月', '四月', '五月', '六月','七月','八月','九月','十月','十一月','十二月']
+        console.log(res.result);
+        let data = []
+        res.result.forEach(monit=>{
+            monit.data.forEach((d,month)=>{
+                data.push({
+                    month: months[month],
+                    name: monit.name,
+                    color: monit.color,
+                    value: d
+                })
+            })
+        })
+        // console.log(JSON.stringify(data));
+        renderF2(data)
+        return
         myChart.setOption({
             xAxis: {
                 type: 'category',
@@ -124,6 +142,52 @@ function backPage() {
     history.back();
     // this.$router.go(-1);
 }
+function renderF2(data){
+
+    const chart = new F2.Chart({
+        id: 'main',
+        pixelRatio: window.devicePixelRatio
+    });
+
+    chart.source(data, {
+        value: {
+            tickCount: 5,
+            min: 0
+        },
+        date: {
+            type: 'timeCat',
+            range: [ 0, 1 ],
+            tickCount: 3
+        }
+    });
+    chart.tooltip({
+        custom: true,
+        showXTip: true,
+        showYTip: true,
+        snap: true,
+        crosshairsType: 'xy',
+        crosshairsStyle: {
+            lineDash: [ 2 ]
+        }
+    });
+    chart.axis('date', {
+        label: function label(text, index, total) {
+            const textCfg = {};
+            if (index === 0) {
+            textCfg.textAlign = 'left';
+            } else if (index === total - 1) {
+            textCfg.textAlign = 'right';
+            }
+            return textCfg;
+        }
+    });
+    chart.line().position('month*value').color("name",(value)=>{
+        let index = data.findIndex(d=>d.name === value)
+        return data[index].color
+    })
+    chart.render();
+}
+
 </script>
 <style lang="scss" scoped>
 .headerStyle{

@@ -8,7 +8,15 @@
 import router from '../../route'
 export default{
   setup(){
-    router.push({name:'Login'})
+
+    const token = localStorage.getItem("token")
+    const encryptedAccessToken = localStorage.getItem("encryptedAccessToken")
+    const userId = localStorage.getItem("userId")
+    if(token&&encryptedAccessToken&&userId){
+      router.push({name:'Motion'})
+    }else{
+      router.push({name:'Login'})
+    }
   }
 }
 </script>
