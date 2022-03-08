@@ -28,6 +28,8 @@
 import {ref,onMounted} from 'vue'
 import F2 from '@antv/f2';
 import { useStore } from 'vuex'
+import { useRoute } from 'vue-router'
+const route = useRoute()
 const store = useStore()
 // import router from '../../../../route/index'
 let sportData = ref(
@@ -67,7 +69,17 @@ function getCurrentMonthCount(){
     store.dispatch({
         type:'SportHistory/getCurrentMonthCount',
     }).then((res) => {
-        sportData.value = res.result
+        if(!route.params.sportName){
+            sportData.value = res.result
+        }else{
+            let dataList = []
+            res.result.forEach((ele,index)=>{
+                if(route.params.sportName == ele.name){
+                    dataList.push(ele)
+                }
+            })
+            sportData.value = dataList
+        }
     }).catch((err) => {
         
     });
@@ -78,16 +90,31 @@ function getAllMonthCount(){
     }).then((res) => {
         let months = ['一月', '二月', '三月', '四月', '五月', '六月','七月','八月','九月','十月','十一月','十二月']
         let data = []
-        res.result.forEach(monit=>{
-            monit.data.forEach((d,month)=>{
-                data.push({
-                    month: months[month],
-                    name: monit.name,
-                    color: monit.color,
-                    value: d
+        if(!route.params.sportName){
+            res.result.forEach(monit=>{
+                monit.data.forEach((d,month)=>{
+                    data.push({
+                        month: months[month],
+                        name: monit.name,
+                        color: monit.color,
+                        value: d
+                    })
                 })
             })
-        })
+        }else{
+            res.result.forEach(monit=>{
+                if( route.params.sportName == monit.name ){
+                    monit.data.forEach((d,month)=>{
+                        data.push({
+                            month: months[month],
+                            name: monit.name,
+                            color: monit.color,
+                            value: d
+                        })
+                    })
+                }
+            })
+        }
         renderF2(data)
         return
         myChart.setOption({
@@ -155,14 +182,17 @@ function renderF2(data){
         }
     });
     chart.tooltip({
+        triggerOn: [ 'touchstart', 'touchmove' ],
         custom: true,
         showXTip: true,
         showYTip: true,
         snap: true,
         crosshairsType: 'xy',
+        showXTip:true,
+        showYTip:true,
         crosshairsStyle: {
             lineDash: [ 2 ]
-        }
+        },
     });
     chart.axis('date', {
         label: function label(text, index, total) {
@@ -175,7 +205,10 @@ function renderF2(data){
             return textCfg;
         }
     });
-   
+    chart.legend({
+        position: 'top',
+        align:'center'
+    });
     chart.line().position('month*value').color("name",(value)=>{
         let index = data.findIndex(d=>d.name === value)
         return data[index].color

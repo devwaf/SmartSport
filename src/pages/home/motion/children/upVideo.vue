@@ -19,13 +19,14 @@
           v-model="state.value1"
           :options="state.option1"
           placeholder="1"
+          @change="changeVal"
         />
       </van-dropdown-menu>
     </div>
     <div class="videocontent">
-      <div class="content" v-for="(item,index) in 9" :key="index" @click="show = true">
-            <video style="width:90px;height:90px" src="movie.ogg" controls=""></video>
-            <span class="text">视频{{index+1}}.MP4</span>
+      <div class="content" v-for="(item,index) in videoList" :key="index" @click="show = true">
+            <video style="width:90px;height:90px" :src="item.path" controls=""></video>
+            <span class="text">{{item.name}}</span>
       </div>
     </div>
     <!-- <van-action-sheet v-model:show="show" :actions="actions" @select="onSelect" /> -->
@@ -44,86 +45,94 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import {useRouter} from "vue-router";
 import PageHead from '../../../../components/pageHead/pageHead.vue';
-import { reactive, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { Toast } from 'vant';
-import router from '../../../../route';
-export default {
-  components:{
-    PageHead
-  },
-  setup() {
-    let router = useRouter()
-    let state = reactive({
-      value1 : 1,
-      option1 : [
-        { text: "项目1", value: 0 },
-        { text: "项目2", value: 1 },
-        { text: "项目3", value: 2 },
-      ],
-    })
-      // 返回上一级
-    const onClickLeft = () => history.back()
+import { useStore } from 'vuex'
+const store = useStore()
+let router = useRouter()
+let state = ref({
+  value1 : 1,
+  option1 : [
+    { text: "项目1", value: 0 },
+    { text: "项目2", value: 1 },
+    { text: "项目3", value: 2 },
+  ],
+})
 
-    //上传
-    const show = ref(false);
-    const actions = [
-      { name: '开合跳' },
-      { name: '俯卧撑' },
-      { name: '高抬腿' },
-    ];
-    const onSelect = (item) => {
-      // 默认情况下点击选项时不会自动收起
-      // 可以通过 close-on-click-action 属性开启自动收起
-      show.value = false;
-      Toast(item.name);
-    };
-    return { onClickLeft, state,show,actions,onSelect,};
-  },
-  mounted(){
-    this.getAllSportName()
-  },
-  methods:{
-    toTestDetial(hisItem){
-      // router.push({name:'TestDetial'})
-      router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
-    },
-    getAllSportName(){
-      this.$store.dispatch({
-        type:'SportHistory/getSportTypeName'
-      }).then((res) => {
-        // console.log(res.result,'项目名称');
-        this.state.option1 = JSON.parse(JSON.stringify(res.result).replace(/label/g,'text'))
-      }).catch((err) => {
-        
-      });
-    },
-    backPage(){
-      history.back();
-    },
-    // 上传
-    uploadOk(){
+//上传
+const show = ref(false);
+const videoList = ref([])
+const actions = [
+  { name: '开合跳' },
+  { name: '俯卧撑' },
+  { name: '高抬腿' },
+]
+const onSelect = (item) => {
+  // 默认情况下点击选项时不会自动收起
+  // 可以通过 close-on-click-action 属性开启自动收起
+  show.value = false;
+  Toast(item.name);
+}
+onMounted(() => {
+  getAllSportName()
+  getUploadVideos()
+})
+function toTestDetial(hisItem){
+  // router.push({name:'TestDetial'})
+  router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
+}
+function getAllSportName(){
+  store.dispatch({
+    type:'SportHistory/getSportTypeName'
+  }).then((res) => {
+    state.value.option1 = JSON.parse(JSON.stringify(res.result).replace(/label/g,'text'))
+  }).catch((err) => {
+    
+  });
+}
+function backPage(){
+  history.back();
+}
+// 上传
+function uploadOk(){
 
-    },
-    afterRead (files) {
-      // 此时可以自行将文件上传至服务器
-      console.log(files,"的手机开发");
-      let fileVal = new FormData();
-      fileVal.append('file',files.file);
-      // fileVal.append('sportType',route.params.sportId)
-      fileVal.append('sportType',this.state.value1)
-      this.$store.dispatch({
-          type:'SportHistory/fileUpload',
-          data:fileVal
-      }).then((res) => {
-          console.log(res,"阿克苏");
-          // videoList.value[0].url = res.result.path;
-      }).catch((err) => {});
+}
+function afterRead (files) {
+  // 此时可以自行将文件上传至服务器
+  // console.log(files,"的手机开发");
+  let fileVal = new FormData();
+  fileVal.append('file',files.file);
+  // fileVal.append('sportType',route.params.sportId)
+  fileVal.append('sportType',state.value.value1)
+  store.dispatch({
+      type:'SportHistory/fileUpload',
+      data:fileVal
+  }).then((res) => {
+      console.log(res,"上传成功");
+  }).catch((err) => {});
+}
+// 获取上传的视频
+function getUploadVideos(){
+  store.dispatch({
+    type:'SportHistory/getUploadVideos',
+    data:{
+      // SportType:state.value.value1
+      sportType:state.value.value1,
     }
-  }
-};
+  }).then((res) => {
+    console.log(res,"矢口抵赖")
+    videoList.value = res.result.list;
+  }).catch((err) => {
+    
+  });
+}
+//选择筛选条件
+function changeVal(){
+  getUploadVideos()
+}
 </script>
 <style lang="scss" scoped>
 .videoupload {
@@ -168,10 +177,13 @@ export default {
       flex-direction: column;
       font-size: 14px;
       margin-bottom: 12px;
-    .text{
-      text-align: center;
-      padding-top: 8px;
-      color: #686868;
+      .text{
+        text-align: center;
+        padding-top: 8px;
+        color: #686868;
+        width: 90px;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
     }
   }

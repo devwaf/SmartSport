@@ -12,7 +12,7 @@
             class="project"
             v-for="(item, index) in todaymovement"
             :key="index"
-            @click="clickSportData"
+            @click="clickSportData(item)"
           >
             <div class="projectname">{{ item.name }}</div>
             <div class="movementsNumber">{{ item.count }}/{{ item.goalCount }}{{item.unit}}</div>
@@ -92,8 +92,9 @@ let program = ref([
   // },
 ])
 // 方法
-function clickSportData(){
-  router.push({ name: "MotionData" });
+function clickSportData(item){
+  // router.push({ name: "MotionData" });
+  router.push({ name: "MotionData",params:{sportName:item.name} });
 }
 function toMotoinDetail(item){ 
   router.push({ name: "MotoinDetail",params:{sportId:item.id}});

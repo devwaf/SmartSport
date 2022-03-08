@@ -65,6 +65,11 @@ const SportHistory = {
             let req = await request.get(`/api/services/app/SportHistory/GetSportHistoryById?${qs.stringify(payload.data)}`)
             return req
         },
+        // 获取上传的视频
+        async getUploadVideos({state},payload) {
+            let req = await request.get(`/api/services/app/FileManagement/GetUploadVideos?${qs.stringify(payload.data)}`)
+            return req
+        },
     }
 }
 export default SportHistory

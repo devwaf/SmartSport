@@ -61,7 +61,7 @@ function HistoryRecode(){
     router.push({name:'HistoryRecode'})
 }
 function MotionData() {
-    router.push({name:'MotionData'})
+    router.push({name:'MotionData',params:{sportName:''}})
 }
 function TestDetial(hisItem) {
     // router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
@@ -72,7 +72,7 @@ onMounted(() => {
         type:'SportHistory/getSportHistoryVideo',
         data:{}
     }).then((res) => {
-        console.log(res.result,"开始代理费");
+        // console.log(res.result,"开始代理费");
         if(res.result.length>3){
             historyVideoList.value = res.result.slice(0,3)
         }else{
