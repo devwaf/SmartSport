@@ -66,8 +66,8 @@ export default {
       //   console.log(res.result,"都是数据库");
       // })
       let fileVal = new FormData();
-      let strVal = new Date().valueOf()+'.mp4'
-      let file = new File(chunksUrl,strVal,{type: "video/mp4"})
+      let strVal = new Date().valueOf()+'.webm'
+      let file = new File(chunksUrl,strVal,{type: "video/webm"})
       console.log(file);
       fileVal.append('file',file);
       fileVal.append('sportType',2)
