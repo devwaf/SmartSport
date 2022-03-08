@@ -98,7 +98,7 @@ function afterRead (files) {
         data:fileVal
     }).then((res) => {
         // console.log(res,"阿克苏");
-        videoList.value[0] = res.result.path;
+        videoList.value[0].url = res.result.path;
     }).catch((err) => {});
 }
 function afterReadImg(files) {
@@ -110,7 +110,7 @@ function afterReadImg(files) {
         data:fileVal
     }).then((res) => {
         // console.log(res,"阿克苏");
-        imgList.value[0] = res.result.path;
+        imgList.value[0].url = res.result.path;
     }).catch((err) => {});
 }
 

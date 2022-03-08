@@ -26,15 +26,15 @@
             </van-dropdown-menu>
         </div>
         <div class="selectDataBox">
-            <div class="selectData">
+            <div class="selectData" @click="pingfen">
                 <svg t="1644806561625" style="width:13px;height:13px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7540" width="128" height="128"><path d="M399.786667 143.786667L146.346667 397.226667c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.986667 0-48.213334l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.56 0 48.213334z" fill="#4C4C4C" p-id="7541"></path><path d="M375.466667 938.666667c-18.773333 0-34.133333-15.36-34.133334-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133334-34.133334s34.133333 15.36 34.133333 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133333 34.133334zM624.213333 880.213333l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.986667 0 48.213334l-253.44 253.44c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.56 0-48.213334z" fill="#4C4C4C" p-id="7542"></path><path d="M648.533333 85.333333c18.773333 0 34.133333 15.36 34.133334 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133334 34.133334s-34.133333-15.36-34.133333-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133333-34.133334z" fill="#4C4C4C" p-id="7543"></path></svg>
                 <span class="selectTitle">评分</span>
             </div>
-            <div class="selectData">
+            <div class="selectData" @click="shichang">
                 <svg t="1644806561625" style="width:13px;height:13px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7540" width="128" height="128"><path d="M399.786667 143.786667L146.346667 397.226667c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.986667 0-48.213334l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.56 0 48.213334z" fill="#4C4C4C" p-id="7541"></path><path d="M375.466667 938.666667c-18.773333 0-34.133333-15.36-34.133334-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133334-34.133334s34.133333 15.36 34.133333 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133333 34.133334zM624.213333 880.213333l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.986667 0 48.213334l-253.44 253.44c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.56 0-48.213334z" fill="#4C4C4C" p-id="7542"></path><path d="M648.533333 85.333333c18.773333 0 34.133333 15.36 34.133334 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133334 34.133334s-34.133333-15.36-34.133333-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133333-34.133334z" fill="#4C4C4C" p-id="7543"></path></svg>
                 <span class="selectTitle">时长</span>
             </div>
-            <div class="selectData">
+            <div class="selectData" @click="riqi">
                 <svg t="1644806561625" style="width:13px;height:13px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7540" width="128" height="128"><path d="M399.786667 143.786667L146.346667 397.226667c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.986667 0-48.213334l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.56 0 48.213334z" fill="#4C4C4C" p-id="7541"></path><path d="M375.466667 938.666667c-18.773333 0-34.133333-15.36-34.133334-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133334-34.133334s34.133333 15.36 34.133333 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133333 34.133334zM624.213333 880.213333l253.44-253.44c13.226667-13.226667 34.986667-13.226667 48.213334 0 13.226667 13.226667 13.226667 34.986667 0 48.213334l-253.44 253.44c-13.226667 13.226667-34.986667 13.226667-48.213334 0-13.226667-13.226667-13.226667-34.56 0-48.213334z" fill="#4C4C4C" p-id="7542"></path><path d="M648.533333 85.333333c18.773333 0 34.133333 15.36 34.133334 34.133334v785.066666c0 18.773333-15.36 34.133333-34.133334 34.133334s-34.133333-15.36-34.133333-34.133334V119.466667c0-18.773333 15.36-34.133333 34.133333-34.133334z" fill="#4C4C4C" p-id="7543"></path></svg>
                 <span class="selectTitle">日期</span>
             </div>
@@ -103,6 +103,9 @@ let state = ref({
 let historyVideoList = ref([])
 let videoUrl = ref('')
 let dateVal = ref('')
+let effectiveNum = ref(false)
+let duration = ref(false)
+let isOrderByDescending = ref(false)
 const show = ref(false);
 // const showPopup = () => {
 //     show.value = true;
@@ -142,13 +145,27 @@ function getSportHistoryVideo(){
         data:{
             sportType:state.value.value1,
             time:dateVal.value,
-            IsOrderByDescending:true
+            effectiveNum:effectiveNum.value,
+            duration:duration.value,
+            isOrderByDescending:isOrderByDescending.value
         }
     }).then((res) => {
         historyVideoList.value = res.result
     }).catch((err) => {
         
     });
+}
+function pingfen(){
+    effectiveNum.value = !effectiveNum.value
+    getSportHistoryVideo()
+}
+function shichang(){
+    duration.value = !duration.value
+    getSportHistoryVideo()
+}
+function riqi(){
+    isOrderByDescending.value = !isOrderByDescending.value
+    getSportHistoryVideo()
 }
 function formDate(time){
     let year = time.getFullYear();
@@ -174,7 +191,9 @@ function backPage() {
 }
 function TestDetial(hisItem){
     // videoUrl.value = url;
-    router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
+    console.log(hisItem);
+    // router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
+    router.push({name:'TestDetial',params:{hisContent: hisItem.id}})
 }
 </script>
 <style lang="scss" scoped>

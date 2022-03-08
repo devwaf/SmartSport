@@ -64,7 +64,8 @@ function MotionData() {
     router.push({name:'MotionData'})
 }
 function TestDetial(hisItem) {
-    router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
+    // router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
+    router.push({name:'TestDetial',params:{hisContent: hisItem.id}})
 }
 onMounted(() => {
     store.dispatch({
@@ -128,6 +129,9 @@ onMounted(() => {
                 .text{
                     text-align: center;
                     padding-top: 8px;
+                    overflow: hidden;
+                    width: 90px;
+                    text-overflow: ellipsis;
                 }
             }
         }

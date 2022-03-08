@@ -60,6 +60,11 @@ const SportHistory = {
             let req = await request.post(`/api/services/app/SportHistory/CreateHistory`,payload.data)
             return req
         },
+        //得到运动详情
+        async getSportHistoryById({state},payload) {
+            let req = await request.get(`/api/services/app/SportHistory/GetSportHistoryById?${qs.stringify(payload.data)}`)
+            return req
+        },
     }
 }
 export default SportHistory
