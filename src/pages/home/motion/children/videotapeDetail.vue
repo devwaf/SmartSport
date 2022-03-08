@@ -18,6 +18,7 @@ import { nextTick, reactive, ref } from "vue";
 import PageHead from "../../../../components/pageHead/pageHead.vue";
 import {Dialog} from 'vant'
 let chunksUrl = []
+let sportType = ''
 // import {useStore} from 'vuex'
 // const store = useStore()
 export default {
@@ -31,6 +32,7 @@ export default {
     };
   },
   mounted(){
+    sportType = this.$route.params.sportType
     this.crteatWebView()
     window.addEventListener("message",(evt)=>{
       console.log(evt.data,"xxxx");
@@ -116,11 +118,17 @@ export default {
               //权限被允许
               //调用依赖获取定位权限的代码
               //alert('允许!!! ');
+              let urlVal = ''
+              if(sportType=='开合跳'){
+                urlVal = 'static/kaihetiao.html'
+              }else{
+                urlVal = 'static/fuwocheng.html'
+              }
               console.log("请在h5 环境下运行");
               const frame = document.createElement("iframe")
               frame.width = "100%"
               frame.height = '100%'
-              frame.src = "static/fuwocheng.html"
+              frame.src = urlVal
               document.querySelector(".pagecontainer").appendChild(frame)
               this.childView = frame
 
@@ -142,12 +150,17 @@ export default {
           }
         );
       }else{
-
+        let urlVal = ''
+        if(sportType=='开合跳'){
+          urlVal = 'static/kaihetiao.html'
+        }else{
+          urlVal = 'static/fuwocheng.html'
+        }
         console.log("请在h5 环境下运行");
         const frame = document.createElement("iframe")
         frame.width = "100%"
         frame.height = '100%'
-        frame.src = "static/fuwocheng.html"
+        frame.src = urlVal
         document.querySelector(".pagecontainer").appendChild(frame)
         this.childView = frame
         // setTimeout(()=>{

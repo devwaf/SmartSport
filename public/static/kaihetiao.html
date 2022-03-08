@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.2/css/bulma.min.css">
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.1/control_utils.css" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="demo.css" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.1/camera_utils.js" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.1/control_utils.js" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.2/drawing_utils.js" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.2/pose.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+    <!-- BULMA NAVBAR -->
+    <nav class="navbar" role="navigation" aria-label="main navigation" style="display:none">
+        <div class="navbar-brand">
+            <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false"
+                data-target="navbarBasicExample">
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+            </a>
+        </div>
+    </nav>
+    <!-- CONTENTS -->
+    <div class="container" style="margin-top: 0px;">
+
+        <div class="columns">
+
+            <!-- WEBCAM INPUT -->
+            <div class="column">
+                <article class="panel is-info">
+                    <!-- <p class="panel-heading">
+                        Webcam Input
+                    </p> -->
+                    <div class="panel-block">
+                        <video class="input_video5" width="1600px" height="600px"></video>
+                    </div>
+                </article>
+            </div>
+
+            <!-- MEDIAPIPE OUTPUT -->
+            <div class="column" style="display: none;">
+                <article class="panel is-info">
+                    <p class="panel-heading">
+                        Mediapipe Pose Detection
+                    </p>
+                    <div class="panel-block">
+                        <canvas class="output5" width="480px" height="480px"></canvas>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <p id="tips1" style="font-size:22px;font-weight:bold">提示</p>
+        <p id="tips2" style="font-size:22px;font-weight:bold">提示</p>
+        <p id="num" style="font-size:22px;font-weight:bold">计数</p>
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+        <div style="visibility: hidden;display: none;" class="control5">
+        </div>
+
+        <script>
+            const video5 = document.getElementsByClassName('input_video5')[0];
+            const out5 = document.getElementsByClassName('output5')[0];
+            const controlsElement5 = document.getElementsByClassName('control5')[0];
+            const canvasCtx5 = out5.getContext('2d');
+
+            video5.addEventListener("canplaythrough",()=>{
+                console.log("video ok");
+                window.parent.postMessage("ok","*")
+            })
+
+            const fpsControl = new FPS();
+            const spinner = document.querySelector('.loading');
+            var score = 0,
+                flag_1 = 0;
+            var tips = "暂无";
+            spinner.ontransitionend = () => {
+                spinner.style.display = 'none';
+            };
+
+            function zColor(data) {
+                const z = clamp(data.from.z + 0.5, 0, 1);
+                return `rgba(0, ${255 * z}, ${255 * (1 - z)}, 1)`;
+            }
+
+            function onResultsPose(results) {
+                document.body.classList.add('loaded');
+                fpsControl.tick();
+                canvasCtx5.save();
+                canvasCtx5.clearRect(0, 0, out5.width, out5.height);
+                canvasCtx5.drawImage(
+                    results.image, 0, 0, out5.width, out5.height);
+                var i, flag_detect = 0;
+                console.log(results.poseLandmarks);
+                if (results.poseLandmarks == undefined) {
+                    flag_detect = 1;
+                }
+                else {
+                    for (i = 0; i < 33; i++) {
+                        if (results.poseLandmarks[i].x >= 1 || results.poseLandmarks[i].y >= 1) {
+                            flag_detect = 1;
+                            break;
+                        }
+                    }
+                }
+
+                if (flag_detect == 0) {
+                    // document.getElementById("tips1").innerHTML = "人物在画面范围内";
+                    tips_pic = "人物在画面范围内";
+                    //可以开始进行俯卧撑的判断
+                    //取点，鼻子（nose）、左右肩中点、左右跨中点、左右脚踝、左右手腕
+                    Point_nose = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.NOSE].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.NOSE].y * 480
+                    };
+                    Point_left_shoulder = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_SHOULDER].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_SHOULDER].y * 480
+                    };
+                    Point_right_shoulder = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].y * 480
+                    };
+                    // mid_shoulder 肩膀中点代替脖子
+                    Point_mid_shoulder = {
+                        X: Math.abs((Point_left_shoulder.X + Point_right_shoulder.X) / 2),
+                        Y: Math.abs((Point_left_shoulder.Y + Point_right_shoulder.Y) / 2)
+                    };
+                    Point_left_hip = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].y * 480
+                    };
+                    Point_right_hip = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * 480
+                    };
+                    Point_mid_hip = {
+                        X: Math.abs((Point_left_hip.X + Point_right_hip.X) / 2),
+                        Y: Math.abs((Point_left_hip.Y + Point_right_hip.Y) / 2)
+                    };
+                    Point_left_ankle = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].y * 480
+                    }
+                    Point_right_ankle = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * 480
+                    }
+                    Point_left_wrist = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].y * 480
+                    };
+                    Point_right_wrist = {
+                        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].x * 480,
+                        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].y * 480
+                    };
+                    //拿到点后开始判断角度
+                    angle_head_neck = getAngle(Point_nose, Point_mid_shoulder, { X: 1, Y: Point_mid_shoulder.Y });
+                    angle_left_shoulder_hip = getAngle(Point_left_shoulder, Point_left_hip, { X: 1, Y: Point_left_hip.Y });
+                    angle_right_shoulder_hip = getAngle(Point_right_shoulder, Point_right_hip, { X: 1, Y: Point_right_hip.Y });
+                    angle_left_hip_ankle = getAngle(Point_left_hip, Point_left_ankle, { X: 1, Y: Point_left_ankle.Y });
+                    angle_right_hip_ankle = getAngle(Point_right_hip, Point_right_ankle, { X: 1, Y: Point_right_ankle.Y });
+                    // console.log(Math.abs(angle_head_neck - 90));
+                    // console.log(Math.abs(angle_left_shoulder_hip - 90));
+                    // console.log(Math.abs(angle_right_shoulder_hip - 90));
+                    // console.log(Math.abs(angle_left_hip_ankle - 90));
+                    // console.log(Math.abs(angle_right_hip_ankle - 90));
+                    console.log(flag_1);
+                    if (flag_1 == 0 && Math.abs(angle_head_neck - 90) < 10 && Math.abs(angle_left_shoulder_hip - 90) < 20 && Math.abs(angle_right_shoulder_hip - 90) < 20 && Math.abs(angle_left_hip_ankle - 90) < 15 && Math.abs(angle_right_hip_ankle - 90) < 15) {
+                        tips = "站立状态";
+                        flag_1 = 1;
+                    } else {
+                        tips = "非站立状态";
+                    }
+                    // 判断为站立状态后，开始检测第二个状态（大字型）
+                    if (flag_1 == 1) {
+                        angle_neck_wrist = getAngle(Point_left_wrist, Point_mid_shoulder, Point_right_wrist);
+                        if (angle_neck_wrist > 160) {
+                            flag_1 = 2;
+                            tips = "第二阶段";
+                        }
+                    }
+                    if (flag_1 == 2) {
+                        angle_neck_wrist = getAngle(Point_left_wrist, Point_mid_shoulder, Point_right_wrist);
+                        angle_hip_ankle = getAngle(Point_left_ankle, Point_mid_hip, Point_right_ankle);
+                        console.log(angle_neck_wrist,angle_hip_ankle,Point_left_wrist.Y,Point_nose.Y);
+                        if (angle_neck_wrist < 15 && angle_hip_ankle > 25 && Point_left_wrist.Y < Point_nose.Y && Point_right_wrist.Y < Point_nose.Y) {
+                            score += 1;
+                            flag = 0;
+                        }
+                    }
+                } else {
+                    tips_pic = "人物在画面范围外";
+                }
+                document.getElementById("tips1").innerHTML ='范围提示：'+  tips_pic;
+                document.getElementById("tips2").innerHTML ='动作提示：'+  tips;
+                document.getElementById("num").innerHTML ='计数：'+ score;
+            }
+
+            //画线函数
+            function drawLine(canvasObj, x1, y1, x2, y2, strokeStyle, lineWidth) {
+                canvasObj.beginPath(); //开始画线
+                canvasObj.moveTo(x1, y1); //画线起点
+                canvasObj.lineTo(x2, y2); //画线终点
+                canvasObj.strokeStyle = strokeStyle; //画线颜色:'#FFFFFF'
+                canvasObj.lineWidth = lineWidth; //画线粗细，数字
+                canvasObj.stroke(); //画线
+                canvasObj.closePath(); //结束画线
+            }
+
+            //获取三点所成直线角度
+            function getAngle(B, A, C) {
+                var AB = Math.sqrt(Math.pow(A.X - B.X, 2) + Math.pow(A.Y - B.Y, 2));
+                var AC = Math.sqrt(Math.pow(A.X - C.X, 2) + Math.pow(A.Y - C.Y, 2));
+                var BC = Math.sqrt(Math.pow(B.X - C.X, 2) + Math.pow(B.Y - C.Y, 2));
+                var cosA = (
+                    Math.pow(AB, 2) + Math.pow(AC, 2) - Math.pow(BC, 2)
+                ) / (
+                        2 * AB * AC
+                    );
+                var angleA = Math.round(Math.acos(cosA) * 180 / Math.PI);
+                return angleA;
+                // 得到angleA角度：45°
+
+                /*
+                    AB      = 开根( (A.X-B.X)² + (A.Y-B.Y)² ）
+                    AC      =       A.X-C.X      A.Y-C.Y
+                    BC      =       B.X-C.X      B.Y-C.Y
+                    cosA   = (AB²+AC²-BC²) / (2*AB*AC)
+                    angleA  = Math.acos(cosA)*180/Math.PI
+                */
+            }
+
+            const pose = new Pose({
+                locateFile: (file) => {
+                    return `https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.2/${file}`;
+                }
+            });
+            pose.onResults(onResultsPose);
+
+            const camera = new Camera(video5, {
+                onFrame: async () => {
+                    await pose.send({
+                        image: video5
+                    });
+                },
+                width: 480,
+                height: 480
+            });
+            camera.start();
+
+            new ControlPanel(controlsElement5, {
+                selfieMode: false,
+                upperBodyOnly: false,
+                smoothLandmarks: true,
+                minDetectionConfidence: 0.8,
+                minTrackingConfidence: 0.8
+            })
+                .add([
+                    new StaticText({
+                        title: 'MediaPipe Pose'
+                    }),
+                    fpsControl,
+                    new Toggle({
+                        title: 'Selfie Mode',
+                        field: 'selfieMode'
+                    }),
+                    new Toggle({
+                        title: 'Upper-body Only',
+                        field: 'upperBodyOnly'
+                    }),
+                    new Toggle({
+                        title: 'Smooth Landmarks',
+                        field: 'smoothLandmarks'
+                    }),
+                    new Slider({
+                        title: 'Min Detection Confidence',
+                        field: 'minDetectionConfidence',
+                        range: [0, 1],
+                        step: 0.01
+                    }),
+                    new Slider({
+                        title: 'Min Tracking Confidence',
+                        field: 'minTrackingConfidence',
+                        range: [0, 1],
+                        step: 0.01
+                    }),
+                ])
+                .on(options => {
+                    video5.classList.toggle('selfie', options.selfieMode);
+                    pose.setOptions(options);
+                });
+        </script>
+</body>
+
+</html>

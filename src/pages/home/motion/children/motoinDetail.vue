@@ -57,7 +57,7 @@ function tovideoDetail () {
   router.push({ name: "UpVideo" });
 }
 function VideotapeDetail(){
-  router.push({name:'VideotapeDetail'})
+  router.push({name:'VideotapeDetail',params:{sportType:state.sportTypeName}})
 }
 //得到详情
 function getSportDetail(sportId){
