@@ -72,7 +72,11 @@ onMounted(() => {
         data:{}
     }).then((res) => {
         console.log(res.result,"开始代理费");
-        historyVideoList.value = res.result
+        if(res.result.length>3){
+            historyVideoList.value = res.result.slice(0,3)
+        }else{
+            historyVideoList.value = res.result
+        }
     }).catch((err) => {
         
     });
