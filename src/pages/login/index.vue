@@ -23,7 +23,7 @@
         </div>
         <div class="forgetBox">
             <!-- 忘记密码 -->
-            <div class="textBox">忘记密码</div> 
+            <!-- <div class="textBox">忘记密码</div>  -->
         </div>
         <div class="btnBox">
             <div class="loginBtn" @click="login">登录</div>
