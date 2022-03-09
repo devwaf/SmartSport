@@ -93,6 +93,7 @@ function afterRead (files) {
     let fileVal = new FormData();
     fileVal.append('file',files.file);
     fileVal.append('sportType',route.params.sportId)
+    fileVal.append('module','示例视频')
     store.dispatch({
         type:'SportHistory/fileUpload',
         data:fileVal

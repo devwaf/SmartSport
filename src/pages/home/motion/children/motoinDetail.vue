@@ -11,7 +11,7 @@
     </div>
     <div class="data-content">
         <div class="vidoewhow">
-            <video style="width:100%;height:208px" :src="state.videoStr" controls=""></video>
+            <video style="width:100%;" :src="state.videoStr" controls=""></video>
         </div>
         <div class="trainingcontentSty">
             <div class="content" v-for="(item,index) in state.trainingcontent" :key="index">
@@ -57,7 +57,7 @@ function tovideoDetail () {
   router.push({ name: "UpVideo" });
 }
 function VideotapeDetail(){
-  router.push({name:'VideotapeDetail',params:{sportType:state.sportTypeName}})
+  router.push({name:'VideotapeDetail',params:{sportTypeName:state.sportTypeName,sportTypeId:state.sportId}})
 }
 //得到详情
 function getSportDetail(sportId){

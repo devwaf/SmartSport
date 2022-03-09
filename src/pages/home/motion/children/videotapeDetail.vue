@@ -18,7 +18,8 @@ import { nextTick, reactive, ref } from "vue";
 import PageHead from "../../../../components/pageHead/pageHead.vue";
 import {Dialog} from 'vant'
 let chunksUrl = []
-let sportType = ''
+let sportTypeName = ''
+let sportTypeId = ''
 // import {useStore} from 'vuex'
 // const store = useStore()
 export default {
@@ -32,7 +33,8 @@ export default {
     };
   },
   mounted(){
-    sportType = this.$route.params.sportType
+    sportTypeName = this.$route.params.sportTypeName
+    sportTypeId = this.$route.params.sportTypeId
     this.crteatWebView()
     window.addEventListener("message",(evt)=>{
       console.log(evt.data,"xxxx");
@@ -72,7 +74,8 @@ export default {
       let file = new File(chunksUrl,strVal,{type: "video/webm"})
       console.log(file);
       fileVal.append('file',file);
-      fileVal.append('sportType',2)
+      fileVal.append('sportType',sportTypeId)
+      fileVal.append('module','练习视频')
       this.$store.dispatch({
         type:'SportHistory/fileUpload',
         data:fileVal
@@ -81,7 +84,7 @@ export default {
         this.$store.dispatch({
           type:'SportHistory/createHistory',
           data:{
-            sportTypeName:sportType,
+            sportTypeName:sportTypeName,
             effectiveNum:0,
             fileStr:res.result.path,
             videoName:strVal,
@@ -119,7 +122,7 @@ export default {
               //调用依赖获取定位权限的代码
               //alert('允许!!! ');
               let urlVal = ''
-              if(sportType=='开合跳'){
+              if(sportTypeName=='开合跳'){
                 urlVal = 'static/kaihetiao.html'
               }else{
                 urlVal = 'static/fuwocheng.html'
@@ -151,7 +154,7 @@ export default {
         );
       }else{
         let urlVal = ''
-        if(sportType=='开合跳'){
+        if(sportTypeName=='开合跳'){
           urlVal = 'static/kaihetiao.html'
         }else{
           urlVal = 'static/fuwocheng.html'

@@ -25,7 +25,8 @@
     </div>
     <div class="videocontent">
       <div class="content" v-for="(item,index) in videoList" :key="index" @click="show = true">
-            <video style="width:90px;height:90px" :src="item.path" controls=""></video>
+            <!-- <video style="width:90px;height:90px" :src="item.path" controls=""></video> -->
+            <van-image width="90" height="90" :src="item.cutImage"></van-image>
             <span class="text">{{item.name}}</span>
       </div>
     </div>
@@ -107,11 +108,13 @@ function afterRead (files) {
   fileVal.append('file',files.file);
   // fileVal.append('sportType',route.params.sportId)
   fileVal.append('sportType',state.value.value1)
+  fileVal.append('module','本地视频')
   store.dispatch({
       type:'SportHistory/fileUpload',
       data:fileVal
   }).then((res) => {
       console.log(res,"上传成功");
+      getUploadVideos()
   }).catch((err) => {});
 }
 // 获取上传的视频
