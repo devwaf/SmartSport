@@ -81,7 +81,7 @@ export default {
         this.$store.dispatch({
           type:'SportHistory/createHistory',
           data:{
-            sportTypeName:'俯卧撑',
+            sportTypeName:sportType,
             effectiveNum:0,
             fileStr:res.result.path,
             videoName:strVal,
