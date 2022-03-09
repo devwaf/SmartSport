@@ -70,7 +70,8 @@ export default{
         function onSubmit (val){
             if(val.userName.trim() === ""){
                 let time = Math.ceil(new Date().getTime() / 1000)
-               val.userName = "用户名_" +  time
+            //    val.userName = "用户名" +  time
+               val.userName = time
             }
             store.dispatch({
                 type:"Login/Register",
