@@ -6,7 +6,7 @@
             <svg t="1644802156386" style="width:20px;height:20px" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6632" width="128" height="128"><path d="M671.968176 911.99957c-12.287381 0-24.576482-4.67206-33.951566-14.047144L286.048434 545.984249c-18.751888-18.719204-18.751888-49.12028 0-67.872168L638.016611 126.111222c18.751888-18.751888 49.12028-18.751888 67.872168 0 18.751888 18.719204 18.751888 49.12028 0 67.872168l-318.016611 318.047574L705.888778 830.047574c18.751888 18.751888 18.751888 49.12028 0 67.872168C696.544658 907.32751 684.255557 911.99957 671.968176 911.99957z" p-id="6633" fill="#ffffff"></path></svg>
         </div>
         <div class="title">视频上传</div>
-        <div class="placeholders" @click="uploadOk">
+        <div class="placeholders">
           <van-uploader accept="video/*" :after-read="afterRead">
             上传
             <!-- <van-button icon="plus" type="primary">上传</van-button> -->
@@ -24,19 +24,20 @@
       </van-dropdown-menu>
     </div>
     <div class="videocontent">
-      <div class="content" v-for="(item,index) in videoList" :key="index" @click="show = true">
+      <div class="content" v-for="(item,index) in videoList" :key="index" @click="showUpload(item)">
             <!-- <video style="width:90px;height:90px" :src="item.path" controls=""></video> -->
             <van-image width="90" height="90" :src="item.cutImage"></van-image>
             <span class="text">{{item.name}}</span>
       </div>
+      <van-loading v-show="isShowLoading" size="24px" type="spinner" color="#8B64F1" vertical>加载中...</van-loading>
     </div>
     <!-- <van-action-sheet v-model:show="show" :actions="actions" @select="onSelect" /> -->
     <van-action-sheet v-model:show="show">
       <div class="dialogBox">
-        <div class="dialogTitle">上传</div>
-        <div class="textDes">确定要上传这个视频吗？</div>
-        <div class="textDes">训练项目俯卧撑</div>
-        <div class="textDes">视频时长-05:00:00</div>
+        <div class="dialogTitle">检测</div>
+        <div class="textDes">确定要检测这个视频吗？</div>
+        <div class="textDes">训练项目{{sportName}}</div>
+        <div class="textDes">视频时长-{{sportTime}}</div>
         <div class="btnBox">
           <div @click="show = false" class="btnFalse">否</div>
           <div @click="toTestDetial()" class="btnTrue">是</div>
@@ -47,13 +48,14 @@
 </template>
 
 <script setup>
-import {useRouter} from "vue-router";
+import {useRouter,useRoute} from "vue-router";
 import PageHead from '../../../../components/pageHead/pageHead.vue';
-import { onMounted, reactive, ref } from "vue";
-import { Toast } from 'vant';
+import { nextTick, onMounted, reactive, ref } from "vue";
+import { Toast  } from 'vant';
 import { useStore } from 'vuex'
 const store = useStore()
-let router = useRouter()
+const router = useRouter()
+const route = useRoute()
 let state = ref({
   value1 : 1,
   option1 : [
@@ -62,7 +64,6 @@ let state = ref({
     { text: "项目3", value: 2 },
   ],
 })
-
 //上传
 const show = ref(false);
 const videoList = ref([])
@@ -77,7 +78,14 @@ const onSelect = (item) => {
   show.value = false;
   Toast(item.name);
 }
+const sportName = ref('')
+const sportTime = ref('')
+let isShowLoading = ref(false)
+
 onMounted(() => {
+  console.log(route.params.sportTypeId);
+  // state.value.value1 = route.params.sportTypeId
+  console.log(route.params.sportTypeId);
   getAllSportName()
   getUploadVideos()
 })
@@ -90,6 +98,9 @@ function getAllSportName(){
     type:'SportHistory/getSportTypeName'
   }).then((res) => {
     state.value.option1 = JSON.parse(JSON.stringify(res.result).replace(/label/g,'text'))
+    // setTimeout(() => {
+    //   state.value.value1 = route.params.sportTypeId
+    // }, 1000);
   }).catch((err) => {
     
   });
@@ -97,11 +108,16 @@ function getAllSportName(){
 function backPage(){
   history.back();
 }
-// 上传
-function uploadOk(){
 
+//点击检测
+function showUpload(value){
+  show.value = true
+  sportName.value = state.value.option1[state.value.value1 - 1].text
+  sportTime.value = value.timeLength
 }
+
 function afterRead (files) {
+  isShowLoading.value = true
   // 此时可以自行将文件上传至服务器
   // console.log(files,"的手机开发");
   let fileVal = new FormData();
@@ -115,7 +131,9 @@ function afterRead (files) {
   }).then((res) => {
       console.log(res,"上传成功");
       getUploadVideos()
-  }).catch((err) => {});
+  }).catch((err) => {
+    isShowLoading.value = false
+  });
 }
 // 获取上传的视频
 function getUploadVideos(){
@@ -126,8 +144,8 @@ function getUploadVideos(){
       sportType:state.value.value1,
     }
   }).then((res) => {
-    console.log(res,"矢口抵赖")
     videoList.value = res.result.list;
+    isShowLoading.value = false
   }).catch((err) => {
     
   });

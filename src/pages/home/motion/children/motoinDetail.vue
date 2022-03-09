@@ -54,7 +54,7 @@ let state = reactive({
   sportId:'',
 });
 function tovideoDetail () {      
-  router.push({ name: "UpVideo" });
+  router.push({ name: "UpVideo",params:{sportTypeId:state.sportId} });
 }
 function VideotapeDetail(){
   router.push({name:'VideotapeDetail',params:{sportTypeName:state.sportTypeName,sportTypeId:state.sportId}})
