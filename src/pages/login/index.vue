@@ -27,7 +27,7 @@
         </div>
         <div class="btnBox">
             <div class="loginBtn" @click="login">登录</div>
-            <div class="resBtn">注册</div>
+            <div class="resBtn" @click="toRegister">注册</div>
         </div>
     </div>
 </template>
@@ -75,6 +75,10 @@ export default {
         }).catch((err) => {
             Toast(err.response.data.error.message);
         });
+      },
+      //注册
+      toRegister(){
+          router.push({name:'Register'})
       }
   }
 };

@@ -13,6 +13,12 @@ const routes = [
         meta:{title:"登录"},
         component:()=>import("@/pages/login/index.vue")
     },
+    {
+        name:"Register",
+        path:"/pages/register",
+        meta:{title:"注册"},
+        component:()=>import("@/pages/login/register.vue")
+    },
 
     {
         name:"Motion",
