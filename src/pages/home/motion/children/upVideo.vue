@@ -57,7 +57,7 @@ const store = useStore()
 const router = useRouter()
 const route = useRoute()
 let state = ref({
-  value1 : 1,
+  value1 : -1,
   option1 : [
     { text: "项目1", value: 0 },
     { text: "项目2", value: 1 },
@@ -83,9 +83,8 @@ const sportTime = ref('')
 let isShowLoading = ref(false)
 
 onMounted(() => {
-  console.log(route.params.sportTypeId);
-  // state.value.value1 = route.params.sportTypeId
-  console.log(route.params.sportTypeId);
+  let sportTypeId = route.params.sportTypeId || 1
+  state.value.value1 = Number(sportTypeId)
   getAllSportName()
   getUploadVideos()
 })
@@ -98,9 +97,6 @@ function getAllSportName(){
     type:'SportHistory/getSportTypeName'
   }).then((res) => {
     state.value.option1 = JSON.parse(JSON.stringify(res.result).replace(/label/g,'text'))
-    // setTimeout(() => {
-    //   state.value.value1 = route.params.sportTypeId
-    // }, 1000);
   }).catch((err) => {
     
   });
