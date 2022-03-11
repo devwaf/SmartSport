@@ -10,6 +10,14 @@
         <div class="title">开始训练</div>
         <div class="placeholders" id="placeholders" @click="stopMediaStream">保存</div>
     </div>
+    <van-overlay :show="show" >
+      
+      <div class="wrapper">
+        <!-- <div class="block" /> -->
+        <!-- <van-loading class="block" type="spinner" /> -->
+        <van-loading color="#8B64F1" type="spinner" size="24px" vertical>视频保存中...</van-loading>
+      </div>
+    </van-overlay>
   </div>
 </template>
 
@@ -26,11 +34,12 @@ let childView = null
 export default {
   components: { PageHead },
   setup() {
+    let show = ref(false)
     return {
-      
       mediaRecorder:null,
       isBack:false,
       videoUrl:"",
+      show
     };
   },
   mounted(){
@@ -91,6 +100,7 @@ export default {
             videoName:strVal,
           }
         }).then((res1)=>{
+          this.show = false
           console.log(res1,"就是打开");
           history.back();
         })
@@ -178,6 +188,7 @@ export default {
       Dialog.confirm({
         title:'是否确定保存该录像视频？'
       }).then(() =>{
+        this.show = true
         this.mediaRecorder.stop()
         setTimeout(() => {
           this.uploadVideo()
@@ -244,6 +255,18 @@ export default {
       color: #ffffff;
       width: 40px;
     }
+  }
+  .wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .block {
+    width: 120px;
+    height: 120px;
+    background-color: #fff;
   }
 }
 </style>
