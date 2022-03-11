@@ -105,7 +105,7 @@ let videoUrl = ref('')
 let dateVal = ref('')
 let effectiveNum = ref(false)
 let duration = ref(false)
-let isOrderByDescending = ref(false)
+let isOrderByDescending = ref(true)
 const show = ref(false);
 // const showPopup = () => {
 //     show.value = true;
@@ -193,7 +193,7 @@ function TestDetial(hisItem){
     // videoUrl.value = url;
     console.log(hisItem);
     // router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
-    router.push({name:'TestDetial',params:{hisContent: hisItem.id}})
+    router.push({name:'TestDetial',params:{hisContent:JSON.stringify(hisItem)}})
 }
 </script>
 <style lang="scss" scoped>

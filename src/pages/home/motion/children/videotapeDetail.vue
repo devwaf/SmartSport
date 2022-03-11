@@ -20,13 +20,14 @@ import {Dialog} from 'vant'
 let chunksUrl = []
 let sportTypeName = ''
 let sportTypeId = ''
+let childView = null
 // import {useStore} from 'vuex'
 // const store = useStore()
 export default {
   components: { PageHead },
   setup() {
     return {
-      childView:null,
+      
       mediaRecorder:null,
       isBack:false,
       videoUrl:"",
@@ -39,7 +40,7 @@ export default {
     window.addEventListener("message",(evt)=>{
       console.log(evt.data,"xxxx");
       if(evt.data==="ok"){
-        const Video = this.childView.contentDocument.querySelector("video")
+        const Video = childView.contentDocument.querySelector("video")
         this.startMediaStream(Video.srcObject)
       }
     },false)
@@ -91,6 +92,7 @@ export default {
           }
         }).then((res1)=>{
           console.log(res1,"就是打开");
+          history.back();
         })
       })
     },
@@ -133,7 +135,7 @@ export default {
               frame.height = '100%'
               frame.src = urlVal
               document.querySelector(".pagecontainer").appendChild(frame)
-              this.childView = frame
+              childView = frame
 
               // const w = plus.webview.create(
               //   "static/fuwocheng.html",
@@ -165,7 +167,7 @@ export default {
         frame.height = '100%'
         frame.src = urlVal
         document.querySelector(".pagecontainer").appendChild(frame)
-        this.childView = frame
+        childView = frame
         // setTimeout(()=>{
         //       const Video = this.childView.contentDocument.querySelector("video")
         //   this.startMediaStream(Video.srcObject)
@@ -179,7 +181,7 @@ export default {
         this.mediaRecorder.stop()
         setTimeout(() => {
           this.uploadVideo()
-        }, 1000);
+        }, 0);
       })
     },
     startMediaStream(stream){
