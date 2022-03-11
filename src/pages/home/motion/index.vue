@@ -119,7 +119,9 @@ function getTodaySports(){
 function init(){
   store.dispatch({
     type: "SportHistory/getAll",
-    // data: {}
+    data: {
+      Sorting:1
+    }
   })
   .then((res) => {
     program.value = res.result.items

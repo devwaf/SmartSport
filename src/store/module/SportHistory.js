@@ -22,7 +22,7 @@ const SportHistory = {
         },
         // 获得我的训练项目
         async getAll({state},payload) {
-            let req = await request.get(`/api/services/app/SportType/GetAll`,payload.data)
+            let req = await request.get(`/api/services/app/SportType/GetAll?${qs.stringify(payload.data)}`)
             return req
         },
         // 获得训练详情  
@@ -68,6 +68,11 @@ const SportHistory = {
         // 获取上传的视频
         async getUploadVideos({state},payload) {
             let req = await request.get(`/api/services/app/FileManagement/GetUploadVideos?${qs.stringify(payload.data)}`)
+            return req
+        },
+        // 检测视频
+        async inspectVideo({state},payload) {
+            let req = await request.post(`/api/services/app/FileManagement/InspectVideo?${qs.stringify(payload.data)}`)
             return req
         },
     }

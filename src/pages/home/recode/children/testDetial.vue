@@ -38,8 +38,8 @@
             </div>
         </div>
         <div class="btnBox">
-            <div class="btnLeft">终止检测</div>
-            <div class="btnRight">暂停检测</div>
+            <div class="btnLeft">重新检测</div>
+            <div class="btnRight">保存数据</div>
         </div>
     </div>
 </template>
@@ -56,6 +56,7 @@ let videoUrl = ref('');
 let sportTypeName = ref('')
 let effectiveNum = ref('')
 let duration = ref('')
+let routeVal = ref({})
 const text = computed(() => 
     {
         return `<div style="color:#8B64F1;font-size:25px">${currentRate.value.toFixed(0)}%</div><div style="font-size:13px;margin-top:3px">已完成检测</div>`
@@ -65,23 +66,46 @@ function backPage() {
     history.back();
     // this.$router.go(-1);
 }
+//视频检测
+function inspectVideo(){
+    store.dispatch({
+        type:'SportHistory/inspectVideo',
+        data:{
+            fileId:routeVal.value.id,
+            id:routeVal.value.sportType
+        }
+    }).then((res) => {
+        videoUrl.value = routeVal.value.path
+        sportTypeName.value = route.params.sportTypeName
+        duration.value = routeVal.value.timeLength
+    }).catch((err) => {
+        
+    });
+}
 onMounted(() => {
     // console.log(route.params.hisContent);
     // let paramsVal = JSON.parse(route.params.hisContent);
     // videoUrl.value = paramsVal.fileStr;
-    store.dispatch({
-        type:'SportHistory/getSportHistoryById',
-        data:{
-            id:route.params.hisContent
-        }
-    }).then((res) => {
-        videoUrl.value = res.result.fileStr;
-        sportTypeName.value = res.result.sportTypeName
-        effectiveNum.value = res.result.effectiveNum
-        duration.value = res.result.duration
-    }).catch((err) => {
-        
-    });
+    routeVal.value = JSON.parse(route.params.hisContent);
+    let pageFrom = route.params.routeFrom
+    if(pageFrom == 'upLoadPage'){
+        inspectVideo()
+    }else{
+        console.log(routeVal.value,"斯柯达");
+        store.dispatch({
+            type:'SportHistory/getSportHistoryById',
+            data:{
+                id:routeVal.value.id
+            }
+        }).then((res) => {
+            videoUrl.value = res.result.fileStr;
+            sportTypeName.value = res.result.sportTypeName
+            effectiveNum.value = res.result.effectiveNum
+            duration.value = res.result.duration
+        }).catch((err) => {
+            
+        });
+    }
 })
 </script>
 <style lang="scss" scoped>

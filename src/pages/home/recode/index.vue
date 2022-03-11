@@ -65,12 +65,14 @@ function MotionData() {
 }
 function TestDetial(hisItem) {
     // router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
-    router.push({name:'TestDetial',params:{hisContent: hisItem.id}})
+    router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
 }
 onMounted(() => {
     store.dispatch({
         type:'SportHistory/getSportHistoryVideo',
-        data:{}
+        data:{
+            IsOrderByDescending:true
+        }
     }).then((res) => {
         // console.log(res.result,"开始代理费");
         if(res.result.length>3){

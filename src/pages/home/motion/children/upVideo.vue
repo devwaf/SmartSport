@@ -23,13 +23,14 @@
         />
       </van-dropdown-menu>
     </div>
+    <!-- <van-loading size="24px" type="spinner" color="#8B64F1" vertical>加载中...</van-loading> -->
     <div class="videocontent">
       <div class="content" v-for="(item,index) in videoList" :key="index" @click="showUpload(item)">
             <!-- <video style="width:90px;height:90px" :src="item.path" controls=""></video> -->
             <van-image width="90" height="90" :src="item.cutImage"></van-image>
             <span class="text">{{item.name}}</span>
       </div>
-      <van-loading v-show="isShowLoading" size="24px" type="spinner" color="#8B64F1" vertical>加载中...</van-loading>
+      <van-loading v-show="isShowLoading" style="position: absolute;top:40%;left:calc(50% - 25px) " size="24px" type="spinner" color="#8B64F1" vertical>加载中...</van-loading>
     </div>
     <!-- <van-action-sheet v-model:show="show" :actions="actions" @select="onSelect" /> -->
     <van-action-sheet v-model:show="show">
@@ -81,16 +82,17 @@ const onSelect = (item) => {
 const sportName = ref('')
 const sportTime = ref('')
 let isShowLoading = ref(false)
-
+let hisItem = ref({})
 onMounted(() => {
   let sportTypeId = route.params.sportTypeId || 1
   state.value.value1 = Number(sportTypeId)
   getAllSportName()
   getUploadVideos()
 })
-function toTestDetial(hisItem){
+function toTestDetial(){
   // router.push({name:'TestDetial'})
-  router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
+  console.log(hisItem,"抗衰老的");
+  router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem.value),routeFrom:'upLoadPage',sportTypeName:sportName.value}})
 }
 function getAllSportName(){
   store.dispatch({
@@ -108,6 +110,7 @@ function backPage(){
 //点击检测
 function showUpload(value){
   show.value = true
+  hisItem.value = value
   sportName.value = state.value.option1[state.value.value1 - 1].text
   sportTime.value = value.timeLength
 }
@@ -186,6 +189,7 @@ function changeVal(){
     margin-top: 16px;
     height: calc(100vh - 110px);
     overflow: auto;
+    position: relative;
     .content{
       width: 33%;
       // display: flex;

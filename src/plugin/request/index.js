@@ -10,7 +10,7 @@ const baseURL = 'http://101.133.234.110:9020'
 const request  = axios.create({
     baseURL,
     // withCredentials: true,
-    timeout:10000
+    timeout:100000
 })
 
 // 请求拦截器
