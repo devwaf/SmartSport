@@ -39,7 +39,7 @@
         </div>
         <div class="btnBox">
             <div class="btnLeft">重新检测</div>
-            <div class="btnRight">保存数据</div>
+            <div class="btnRight" @click="saveData">保存数据</div>
         </div>
     </div>
 </template>
@@ -57,6 +57,7 @@ let sportTypeName = ref('')
 let effectiveNum = ref('')
 let duration = ref('')
 let routeVal = ref({})
+let saveFileId = ref('')
 const text = computed(() => 
     {
         return `<div style="color:#8B64F1;font-size:25px">${currentRate.value.toFixed(0)}%</div><div style="font-size:13px;margin-top:3px">已完成检测</div>`
@@ -72,12 +73,28 @@ function inspectVideo(){
         type:'SportHistory/inspectVideo',
         data:{
             fileId:routeVal.value.id,
-            id:routeVal.value.sportType
+            sportTypeId:routeVal.value.sportType
         }
     }).then((res) => {
+        console.log(res,"SDK");
+        saveFileId.value = res.result.inspectedPath
+        effectiveNum.value = res.result.score
         videoUrl.value = routeVal.value.path
         sportTypeName.value = route.params.sportTypeName
         duration.value = routeVal.value.timeLength
+    }).catch((err) => {
+        
+    });
+}
+//保存数据
+function saveData(){
+    store.dispatch({
+        type:'SportHistory/saveToHistory',
+        data:{
+            fileId:routeVal.value.id,
+        }
+    }).then((res) => {
+        
     }).catch((err) => {
         
     });

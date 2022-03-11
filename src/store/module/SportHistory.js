@@ -75,6 +75,12 @@ const SportHistory = {
             let req = await request.post(`/api/services/app/FileManagement/InspectVideo?${qs.stringify(payload.data)}`)
             return req
         },
+        //保存数据
+        async saveToHistory({state},payload) {
+            let req = await request.post(`/api/services/app/FileManagement/SaveToHistory?${qs.stringify(payload.data)}`)
+            return req
+        },
+        
     }
 }
 export default SportHistory
