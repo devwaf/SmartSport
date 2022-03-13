@@ -8,18 +8,27 @@
             <div class="placeholder"></div>
         </div>
         <video style="width:100%;height:208px" :src="videoUrl" controls=""></video>
-        <div class="progressBox">
+        <div class="progressBox" v-if="isShowBtn">
             <van-circle
                 class="circleBox"
                 v-model:current-rate="currentRate"
                 :rate="100"
-                :stroke-width="40"
+                :stroke-width="50"
                 size="120px"
                 color="#8B64F1"
             />
-            <!-- :text="text" -->
-            <!-- v-html="text" -->
             <div class="desInfo" v-html="text"></div>
+        </div>
+        <div class="progressBox" v-else>
+            <van-circle
+                class="circleBox"
+                v-model:current-rate="currentRate"
+                :rate="100"
+                :stroke-width="50"
+                size="120px"
+                color="#8B64F1"
+                text="检测中..."
+            />
         </div>
         <!-- :rate="80"
         :speed="90" -->
@@ -37,8 +46,8 @@
                 完成的有效动作次数：{{effectiveNum}}次
             </div>
         </div>
-        <div class="btnBox">
-            <div class="btnLeft">重新检测</div>
+        <div class="btnBox" v-show="isShowBtn">
+            <div class="btnLeft" @click="inspectVideo">重新检测</div>
             <div class="btnRight" @click="saveData">保存数据</div>
         </div>
     </div>
@@ -58,6 +67,7 @@ let effectiveNum = ref('')
 let duration = ref('')
 let routeVal = ref({})
 let saveFileId = ref('')
+let isShowBtn = ref(false)
 const text = computed(() => 
     {
         return `<div style="color:#8B64F1;font-size:25px">${currentRate.value.toFixed(0)}%</div><div style="font-size:13px;margin-top:3px">已完成检测</div>`
@@ -69,6 +79,7 @@ function backPage() {
 }
 //视频检测
 function inspectVideo(){
+    isShowBtn.value = false
     store.dispatch({
         type:'SportHistory/inspectVideo',
         data:{
@@ -77,6 +88,7 @@ function inspectVideo(){
         }
     }).then((res) => {
         console.log(res,"SDK");
+        isShowBtn.value = true
         saveFileId.value = res.result.inspectedPath
         effectiveNum.value = res.result.score
         videoUrl.value = routeVal.value.path
@@ -109,6 +121,7 @@ onMounted(() => {
         inspectVideo()
     }else{
         console.log(routeVal.value,"斯柯达");
+        isShowBtn.value = true
         store.dispatch({
             type:'SportHistory/getSportHistoryById',
             data:{
@@ -151,6 +164,9 @@ onMounted(() => {
         position: absolute;
         top: 75px;
         margin: auto;
+    }
+    /deep/.van-circle__text{
+        font-size: 18px;
     }
 }
 .desBox{
