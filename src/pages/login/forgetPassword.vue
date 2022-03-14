@@ -59,7 +59,8 @@ export default{
             store.dispatch({
                 type:"Login/ForgetPassword",
                 data:val
-            }).then(() =>{
+            }).then(res =>{
+                Toast.success(res.result);
                 store.dispatch({
                     type:"Login/Authenticate",
                     data:{
@@ -67,6 +68,7 @@ export default{
                         password: val.newPassword,
                     }
                 }).then(res=>{
+                    Toast.success('登录成功');
                     localStorage.setItem("encryptedAccessToken",res.result.encryptedAccessToken);
                     localStorage.setItem("token", res.result.accessToken);
                     localStorage.setItem("userId", res.result.userId);
