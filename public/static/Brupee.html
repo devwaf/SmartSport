@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.1/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.1/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.2/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.2/pose.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+<!-- CONTENTS -->
+<div class="container" style="margin-top: 20px;">
+  <video class="input_video5" style="display: none;"></video>
+  <!-- MEDIAPIPE OUTPUT -->
+  <canvas class="output5"></canvas>
+</div>
+
+  <div class="loading">
+    <div class="spinner"></div>
+  </div>
+  <button onclick="clearFinishedTimes()">清除统计次数</button>
+  <button onclick="testRecord();alert('开始录像');">测试录像</button>
+  <button onclick="testStop();">测试停止</button>
+  <button onclick="download();">测试下载</button>
+  <audio id="global" src=""></audio>
+  <p id="tips" style="font-size:22px;font-weight:bold">正在加载，请稍候</p>
+  <div style="visibility: hidden; display: none;" class="control5"></div>
+</div>
+
+<script>
+
+const video5 = document.getElementsByClassName('input_video5')[0];
+const out5 = document.getElementsByClassName('output5')[0];
+video5.width=document.documentElement.clientWidth;
+video5.height=video5.width;
+out5.width=video5.width;
+out5.height=video5.height;
+
+const controlsElement5 = document.getElementsByClassName('control5')[0];
+const canvasCtx5 = out5.getContext('2d');
+
+const warn_fps = 30;
+
+var count = 0;
+var write_times = -1;
+var warn_times = -1;
+var prev_knee = -1;
+var prev_hip = -1;
+var prev_shoulder = -1;
+var now_knee = -1;
+var now_hip = -1;
+var now_shoulder = -1;
+var stand = true;
+var hands_down = false;
+const body_err_angle=20;
+const write_num=30;
+const min_angle=20;
+var err_pix=20;
+var debug_txt = '';
+var allow_count = false;
+
+
+const stream = out5.captureStream();
+const options = { mimeType: 'video/webm;codecs=vp8,opus' };
+var recordedChunks = [];
+const mediaRecorder = new MediaRecorder(stream, options);
+const fpsControl = new FPS();
+
+const spinner = document.querySelector('.loading');
+spinner.ontransitionend = () => {
+  spinner.style.display = 'none';
+};
+
+function drawLine(canvasObj, x1, y1, x2, y2, strokeStyle, lineWidth){
+    canvasObj.beginPath();      //开始画线
+    canvasObj.moveTo(x1, y1);   //画线起点
+    canvasObj.lineTo(x2, y2);   //画线终点
+    canvasObj.strokeStyle = strokeStyle;   //画线颜色: '#FFFFFF'
+    canvasObj.lineWidth = lineWidth;    //画线粗细,数字
+    canvasObj.stroke();     //画线
+    canvasObj.closePath();  //结束画线
+}
+
+
+function zColor(data) {
+  const z = clamp(data.from.z + 0.5, 0, 1);
+  return `rgba(0, ${255 * z}, ${255 * (1 - z)}, 1)`;
+}
+
+function clearFinishedTimes(){
+    count = 0;
+}
+
+function getDist(x1, y1, x2, y2){
+    return Math.sqrt(Math.pow((x1 - x2) , 2) + Math.pow((y1 - y2) , 2));
+}
+
+function calAngle(x0, y0, x1, y1, x2, y2){
+    // 计算以x0,y0为顶点的角度
+    var adj_side1 = getDist(x0, y0, x1, y1);
+    var adj_side2 = getDist(x0, y0, x2, y2);
+    var oppo_side = getDist(x1, y1, x2, y2);
+    var angleCos = (Math.pow(adj_side1 , 2) + Math.pow(adj_side2 , 2) - Math.pow(oppo_side , 2)) / (2 * adj_side1 * adj_side2);
+    return (Math.acos(angleCos) * 180 / Math.PI);
+}
+
+function manInFrame(results){
+    if (results.poseLandmarks == undefined) {
+      return -1; //画面中不存在人
+    }
+    else {
+      for (i = 0; i < 33; i++) {
+        if (results.poseLandmarks[i].x >= 1 || results.poseLandmarks[i].y >= 1) {
+          return 0;  //画面中的人没有完全出现在画面中
+        }
+      }
+      return 1; //画面有完整的人
+    }
+}
+
+function onResultsPose(results) {
+    document.body.classList.add('loaded');
+    fpsControl.tick();
+
+    canvasCtx5.save();
+    canvasCtx5.clearRect(0, 0, out5.width, out5.height);
+    canvasCtx5.drawImage(results.image, 0, 0, out5.width, out5.height);
+    document.getElementById("tips").innerHTML = "加载完成";
+    if(manInFrame(results) != 1){
+          canvasCtx5.font = '20px Arial';      //设置字号和字体
+          canvasCtx5.fillStyle = '#FF0000';  //设置字体颜色
+          canvasCtx5.fillText('无法检测，请将全身置入相机画面！', 400, 20);
+    }
+    else{
+        var side = [results.poseLandmarks[11].x * out5.width, results.poseLandmarks[12].y * out5.height,  //左肩
+                results.poseLandmarks[23].x * out5.width, results.poseLandmarks[23].y * out5.height,  //腰左侧
+                results.poseLandmarks[25].x * out5.width, results.poseLandmarks[25].y * out5.height,  //左膝盖
+                results.poseLandmarks[27].x * out5.width, results.poseLandmarks[27].y * out5.height,  //左脚踝
+                results.poseLandmarks[31].x * out5.width, results.poseLandmarks[31].y * out5.height,  //左脚趾
+                results.poseLandmarks[15].x * out5.width, results.poseLandmarks[15].y * out5.height];  //左手腕
+
+        var body_angle = calAngle(side[2], side[3], side[0], side[1], side[4], side[5]);
+        var leg_angle = calAngle(side[4], side[5], side[2], side[3], side[6], side[7]);
+        var floor_angle = calAngle(side[6], side[7], side[0], side[1], out5.width, out5.height);
+        if(floor_angle > 90){
+            floor_angle = 180 - floor_angle;
+        }
+        now_hip = side[3];
+        now_knee = side[5];
+        if(-err_pix < now_knee - prev_knee && now_knee - prev_knee < err_pix){
+            now_knee = prev_knee;
+        }
+        if(-err_pix < now_hip - prev_hip && now_hip - prev_hip < err_pix){
+            now_knee = prev_knee;
+        }
+        if(!stand && 90 - min_angle < floor_angle && floor_angle < 90 + min_angle && body_angle > 180 - min_angle){
+            //从没有站起来到站起来，完成1次，次数＋1
+            //站立时的地面夹角一般70°<θ<80°
+            hands_down = false;
+            stand = true;
+            if(allow_count){
+               count += 1;
+               if(playRules(count)){
+                  playByInput(count);
+               }
+            }
+            debug_txt='站起来';
+            write_times = 0;
+            warn_times = -1;
+        }
+        else if(hands_down || (-err_pix < side[9] - side[11] && side[9] - side[11] < err_pix)){
+            // 当手腕和脚尖在同一水平线时
+            hands_down = true;
+            if(stand && floor_angle < min_angle){
+                // 腿与地面夹角<20°，腿伸直的时候，从站起来到趴下，此时认为趴下了
+                stand = false;
+                debug_txt='趴下了';
+                write_times = 0;
+                warn_times = -1;
+            }
+            else if(stand){
+                debug_txt = '没有完全趴下';
+                warn_times = 0;
+            }
+        }
+        prev_hip = now_hip;
+        prev_knee = now_knee;
+
+        canvasCtx5.font = '24px Arial';      //设置字号和字体
+        canvasCtx5.fillStyle = '#FFFFFF';  //设置字体颜色
+        canvasCtx5.fillText('动作完成的次数:' + count, 20, 40);  //添加文字
+        if(write_times < warn_fps && write_times > -1){
+            canvasCtx5.font = '20px Arial';      //设置字号和字体
+            canvasCtx5.fillStyle = '#00FFFF';  //设置字体颜色
+            write_times+=1;
+            canvasCtx5.fillText(debug_txt, 60, 30);
+            drawLine(canvasCtx5, side[0], side[1], side[2], side[3], canvasCtx5.fillStyle, 5);
+            drawLine(canvasCtx5, side[2], side[3], side[4], side[5], canvasCtx5.fillStyle, 5);
+            drawLine(canvasCtx5, side[4], side[5], side[6], side[7], canvasCtx5.fillStyle, 5);
+        }
+        else if(warn_times < warn_fps && warn_times > -1){
+            canvasCtx5.font = '20px Arial';      //设置字号和字体
+            canvasCtx5.fillStyle = '#FF0000';  //设置字体颜色
+            warn_times+=1;
+            canvasCtx5.fillText(debug_txt, 60, 30);
+            drawLine(canvasCtx5, side[0], side[1], side[2], side[3], canvasCtx5.fillStyle, 5);
+            drawLine(canvasCtx5, side[2], side[3], side[4], side[5], canvasCtx5.fillStyle, 5);
+            drawLine(canvasCtx5, side[4], side[5], side[6], side[7], canvasCtx5.fillStyle, 5);
+        }
+        else{
+            write_times = -1;
+        }
+    }
+    canvasCtx5.restore();
+}
+
+function playRules(value){//小于100次则每5次播放一次，大于100次则每10次播放一次
+    if(value < 100){
+         return value%5==0;
+    }
+    else{
+         return value%10==0;
+    }
+}
+
+function playByInput(value){
+    let arr = [];
+    if(value<1001){
+        arr.push(value);
+    }else{
+        while(value){
+            console.log(value);
+            if(value >= 10000){
+                arr.push(Math.floor(value / 10000),10000);
+                value = value % 10000;
+                if(value < 1000 && value > 0)  arr.push(0);
+            }
+            else if(value >= 1000){
+                arr.push(Math.floor(value / 1000),1000);
+                value = value % 1000;
+                if(value < 100 && value > 0)  arr.push(0);
+            }else if(value >= 100){
+                arr.push(Math.floor(value / 100),100);
+                value = value % 100;
+                if(value < 10 && value > 0)  arr.push(0);
+            }else if(value >= 10){
+                arr.push(Math.floor(value / 10),10);
+                value = value % 10;
+            }else if(value > 0){
+                arr.push(value);
+                break;
+            }
+            if(value === 0)break;
+        }
+    }
+    if(arr.length==2){
+       if(arr[arr.length-2] == 1) arr.splice(arr.length-2,1);
+    }
+    playList = arr;
+    point = 0;
+    console.log(playList);
+    playAudio();
+}
+
+function playAudio(){
+    if(point === playList.length) return;
+    audio = document.getElementById('global');
+    audio.src = `./audioFile/${playList[point]}.mp3`;
+    console.log(audio.src);
+    audio.play();
+    point++;
+}
+
+const pose = new Pose({locateFile: (file) => {
+    return `https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.2/${file}`;
+}});
+
+pose.onResults(onResultsPose);
+
+const camera = new Camera(video5, {
+    onFrame: async () => {
+        await pose.send({image: video5});
+    },
+    width: video5.width,
+    height: video5.height
+});
+camera.start();
+
+  function testRecord() {
+      allow_count = true;
+      mediaRecorder.ondataavailable = handleDataAvailable;
+      mediaRecorder.start();
+      function handleDataAvailable(event) {
+          console.log("data-available");
+          if (event.data.size > 0) {
+              recordedChunks.push(event.data);
+              console.log(recordedChunks);
+          } else {}
+      }
+  }
+
+  function download() {
+      var blob = new Blob(recordedChunks, {
+          type: "video/webm"
+      });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      document.body.appendChild(a);
+      a.style = "display: none";
+      a.href = url;
+      a.download = "test.webm";
+      a.click();
+      window.URL.revokeObjectURL(url);
+  }
+
+  function testStop(){
+      allow_count = false;
+      mediaRecorder.stop();
+  }
+  // demo: to download after 9sec
+
+new ControlPanel(controlsElement5, {
+      selfieMode: false,
+      upperBodyOnly: false,
+      smoothLandmarks: true,
+      minDetectionConfidence: 0.75,
+      minTrackingConfidence: 0.75
+    })
+    .add([
+        new StaticText({title: 'MediaPipe Pose'}),
+        fpsControl,
+        new Toggle({title: 'Selfie Mode', field: 'selfieMode'}),
+        new Toggle({title: 'Upper-body Only', field: 'upperBodyOnly'}),
+        new Toggle({title: 'Smooth Landmarks', field: 'smoothLandmarks'}),
+        new Slider({
+            title: 'Min Detection Confidence',
+            field: 'minDetectionConfidence',
+            range: [0, 1],
+            step: 0.01
+        }),
+      new Slider({
+            title: 'Min Tracking Confidence',
+            field: 'minTrackingConfidence',
+            range: [0, 1],
+            step: 0.01
+      }),
+    ])
+    .on(options => {
+        video5.classList.toggle('selfie', options.selfieMode);
+        pose.setOptions(options);
+    });
+
+</script>
+
+</body>
+</html>

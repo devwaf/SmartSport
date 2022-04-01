@@ -120,7 +120,7 @@ onMounted(() => {
     if(pageFrom == 'upLoadPage'){
         inspectVideo()
     }else{
-        console.log(routeVal.value,"斯柯达");
+        // console.log(routeVal.value,"斯柯达");
         isShowBtn.value = true
         store.dispatch({
             type:'SportHistory/getSportHistoryById',
@@ -128,6 +128,8 @@ onMounted(() => {
                 id:routeVal.value.id
             }
         }).then((res) => {
+            console.log(res,"圣诞节看看");
+            routeVal.value.sportType = res.result.sportType
             videoUrl.value = res.result.fileStr;
             sportTypeName.value = res.result.sportTypeName
             effectiveNum.value = res.result.effectiveNum

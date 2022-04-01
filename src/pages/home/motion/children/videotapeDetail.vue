@@ -135,7 +135,9 @@ export default {
               //alert('允许!!! ');
               let urlVal = ''
               if(sportTypeName=='开合跳'){
-                urlVal = 'static/kaihetiao.html'
+                urlVal = 'static/kaihetiao2.html'
+              }else if(sportTypeName=='高抬腿'){
+                urlVal = 'static/LegUp.html'
               }else{
                 urlVal = 'static/fuwocheng.html'
               }
