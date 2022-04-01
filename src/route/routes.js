@@ -19,7 +19,12 @@ const routes = [
         meta:{title:"注册"},
         component:()=>import("@/pages/login/register.vue")
     },
-
+    {
+        name:"forgetPassword",
+        path:"/pages/forgetPassword",
+        meta:{title:"忘记密码"},
+        component:()=>import("@/pages/login/forgetPassword.vue")
+    },
     {
         name:"Motion",
         path:"/pages/home/motion",

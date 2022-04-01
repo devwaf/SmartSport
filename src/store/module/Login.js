@@ -19,6 +19,11 @@ const Login = {
             let req = await request.post('/api/services/app/Account/Register',payload.data)
             return req
         },
+        //忘记密码
+        async ForgetPassword({state},payload){
+            let req = await request({method: 'post', url: '/api/services/app/User/ForgetPassword', params: payload.data})
+            return req
+        },
     }
 }
 export default Login
