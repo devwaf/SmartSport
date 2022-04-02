@@ -92,7 +92,7 @@ function inspectVideo(){
         saveFileId.value = res.result.inspectedPath
         effectiveNum.value = res.result.score;
         // sportTypeName.value = route.params.sportTypeName
-        duration.value = routeVal.value.timeLength
+        // duration.value = routeVal.value.timeLength
     }).catch((err) => {
         
     });
