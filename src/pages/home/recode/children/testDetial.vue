@@ -83,15 +83,14 @@ function inspectVideo(){
     store.dispatch({
         type:'SportHistory/inspectVideo',
         data:{
-            fileId:routeVal.value.id,
+            fileId:routeVal.value.fileId,
             sportTypeId:routeVal.value.sportType
         }
     }).then((res) => {
         console.log(res,"SDK");
         isShowBtn.value = true
         saveFileId.value = res.result.inspectedPath
-        effectiveNum.value = res.result.score
-        videoUrl.value = routeVal.value.path
+        effectiveNum.value = res.result.score;
         sportTypeName.value = route.params.sportTypeName
         duration.value = routeVal.value.timeLength
     }).catch((err) => {
@@ -103,7 +102,7 @@ function saveData(){
     store.dispatch({
         type:'SportHistory/saveToHistory',
         data:{
-            fileId:routeVal.value.id,
+            fileId:routeVal.value.fileId,
         }
     }).then((res) => {
         
@@ -120,7 +119,7 @@ onMounted(() => {
     if(pageFrom == 'upLoadPage'){
         inspectVideo()
     }else{
-        // console.log(routeVal.value,"斯柯达");
+        console.log(routeVal.value,"斯柯达");
         isShowBtn.value = true
         store.dispatch({
             type:'SportHistory/getSportHistoryById',
@@ -129,6 +128,7 @@ onMounted(() => {
             }
         }).then((res) => {
             console.log(res,"圣诞节看看");
+            // routeVal.value.fileId = res.result.fileId
             routeVal.value.sportType = res.result.sportType
             videoUrl.value = res.result.fileStr;
             sportTypeName.value = res.result.sportTypeName

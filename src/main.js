@@ -7,6 +7,7 @@ import router from './route/index.js'
 
 import SvgIcon from './components/svgIcon/svgIcon.vue'
 import './icons/icon'
+import './permission'
 import store from './store'
 
 const app = createApp(App)
