@@ -3,17 +3,17 @@ const whiteList = ['/pages/login']
 router.beforeEach((to,from,next) => {
     const isToken = localStorage.getItem("token")
     if(isToken){
-        if(to.path === '/pages/login'){
-            next({path:'/'})
+        if(to.path === '/'){
+            next({path:'/pages/login'})
         } else{
             next()
         }
     } else{
         if (whiteList.indexOf(to.path) !== -1) {
             next()
-          } else {
+        } else {
             next('/pages/login')
-          }
+        }
     }
     next()
 })
