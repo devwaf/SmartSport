@@ -5,7 +5,7 @@
    <meta charset="utf-8">
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.1/camera_utils.js" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js" crossorigin="anonymous">
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.1/control_utils.js" crossorigin="anonymous">
   </script>
@@ -20,6 +20,7 @@
     <canvas class="output5"></canvas>
   </div>
   <div class="loading" div class="spinner"></div>
+  <button onclick="changeCam();">切换摄像头</button>
   <button onclick="testRecord();alert('开始录像');">测试录像</button>
   <button onclick="testPause();">测试暂停</button>
   <button onclick="download();">测试下载</button>
@@ -28,12 +29,12 @@
   <div style="visibility: hidden;display: none;" class="control5"></div>
   </div>
   <script>
-    const video5 = document.getElementsByClassName('input_video5')[0];
+        const video5 = document.getElementsByClassName('input_video5')[0];
     const out5 = document.getElementsByClassName('output5')[0];
-    video5.width=document.documentElement.clientWidth;
-    video5.height=video5.width;
-    out5.width=video5.width;
-    out5.height=video5.height;
+    video5.width = document.documentElement.clientWidth;
+    video5.height = video5.width;
+    out5.width = video5.width;
+    out5.height = video5.width;
 
     const controlsElement5 = document.getElementsByClassName('control5')[0];
     const canvasCtx5 = out5.getContext('2d');
@@ -44,6 +45,30 @@
     const mediaRecorder = new MediaRecorder(stream, options);
     console.log(mediaRecorder);
     var allow_count = false;
+    // 获取url中的参数
+    function getQueryVariable(variable) {
+      var query = window.location.search.substring(1);
+      var vars = query.split("&");
+      for (var i = 0; i < vars.length; i++) {
+        var pair = vars[i].split("=");
+        if (pair[0] == variable) { return pair[1]; }
+      }
+      return (false);
+    }
+    var cid = getQueryVariable("cid")
+    var camera_fac,selfie_Mode;
+
+    if (cid == '1' || cid === false) {
+      camera_fac = "environment";
+      selfie_Mode = false;
+      cid = 0;
+    } else {
+      camera_fac = "user";
+      selfie_Mode = true;
+      cid = 1;
+    }
+
+
     video5.addEventListener("canplaythrough", () => {
       console.log("video ok");
       window.parent.postMessage("ok", "*")
@@ -172,6 +197,7 @@
             if (flag_1 == 0) { //不可计数状态
               if (angle2 > 15 && angle3 > 150) {
                 flag_1 = 1;
+
               }
             }
           }
@@ -311,7 +337,7 @@
       a.download = "test.webm";
       a.click();
       window.URL.revokeObjectURL(url);
-      recordedChunks = []; 
+      recordedChunks = [];
       // 加这一句则清空之前的录像
     }
 
@@ -322,7 +348,7 @@
       // recordedChunks = [];
     }
 
-    const camera = new Camera(video5, {
+    camera = new Camera(video5, {
       onFrame: async () => {
         await pose.send({
           image: video5
@@ -330,12 +356,21 @@
       },
       width: video5.width,
       height: video5.height,
-      facingMode: "environment"
+      facingMode: camera_fac
     });
     camera.start();
-    console.log(camera);
+    console.log(camera)
+
+    var cam_id = 1;
+    function changeCam() {
+      // window.location.href[window.location.href.search("=") + 1] = cid.toString;
+      // console.log("url = ", (window.location.href.substring(0, window.location.href.search("=")) + cid.toString).toString);
+      console.log(window.location.href);
+      window.location.href = window.location.href.substring(0, window.location.href.search("html")) + 'html?&cid=' + cid;
+    }
+
     new ControlPanel(controlsElement5, {
-      selfieMode: false,
+      selfieMode: selfie_Mode,
       upperBodyOnly: false,
       smoothLandmarks: true,
       minDetectionConfidence: 0.8,

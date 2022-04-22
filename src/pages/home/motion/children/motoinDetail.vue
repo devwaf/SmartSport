@@ -80,7 +80,8 @@ function toMotoinEdit(){
 }
 //返回上一页面
 function backPage() {
-  history.back();
+  // history.back();
+   router.push({name:"Motion"}) //因为会刷新页面，所有指定跳转页面
 }
 onMounted(() => {
   getSportDetail(localStorage.getItem('sportId'))
