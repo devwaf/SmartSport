@@ -9,6 +9,11 @@
   },
   "dependencies": {
     "@antv/f2": "^3.8.10",
+    "@mediapipe/camera_utils": "^0.3.1640029074",
+    "@mediapipe/control_utils": "^0.6.1629159505",
+    "@mediapipe/drawing_utils": "^0.3.1620248257",
+    "@mediapipe/hands": "^0.4.1646424915",
+    "@mediapipe/pose": "^0.5.1635988162",
     "amfe-flexible": "^2.2.1",
     "axios": "^0.26.0",
     "core-js": "^3.6.5",
