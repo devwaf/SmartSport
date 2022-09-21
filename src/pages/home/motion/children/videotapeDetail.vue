@@ -11,7 +11,14 @@
         <div class="placeholders" id="placeholders" @click="stopMediaStream">保存</div>
     </div>
     <div class="sport_inner_content">
-      <Fuwocheng />
+      <Fuwocheng v-if="sportTypeName=='俯卧撑'" />
+      <Jzc v-else-if="sportTypeName=='键子操'" />
+      <JzcPartOne v-else-if="sportTypeName=='键子操1'" />
+      <JzcPartTwo v-else-if="sportTypeName=='键子操2'" />
+      <JzcPartThree v-else-if="sportTypeName=='键子操3'" />
+      <Kaihetiao v-else-if="sportTypeName =='开合跳'" />
+      <LegUp v-else-if="sportTypeName =='高抬腿'" />
+      <Brupee v-else-if="sportTypeName =='波比跳'" />
     </div>
 
 
@@ -31,6 +38,13 @@ import { nextTick, reactive, ref } from "vue";
 import PageHead from "../../../../components/pageHead/pageHead.vue";
 import {Dialog} from 'vant'
 import Fuwocheng from "./sportMotion/fuwocheng.vue";
+import Jzc from "./sportMotion/jzc.vue";
+import JzcPartOne from "./sportMotion/jzc-part-one.vue";
+import JzcPartTwo from "./sportMotion/jzc-part-two.vue";
+import JzcPartThree from "./sportMotion/jzc-part-three.vue";
+import Kaihetiao from "./sportMotion/kaihetiao.vue";
+import LegUp from "./sportMotion/LegUp.vue";
+import Brupee from "./sportMotion/Brupee.vue";
 let chunksUrl = []
 let sportTypeName = ''
 let sportTypeId = ''
@@ -38,7 +52,7 @@ let childView = null
 // import {useStore} from 'vuex'
 // const store = useStore()
 export default {
-  components: { PageHead, Fuwocheng },
+  components: { PageHead, Fuwocheng, Jzc, JzcPartOne, JzcPartTwo, JzcPartThree, Kaihetiao, LegUp, Brupee },
   setup() {
     let show = ref(false)
     return {
