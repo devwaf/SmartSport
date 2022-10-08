@@ -1,22 +1,25 @@
 <template>
-  <!--  -->
-  <div class="video-canvas" style="position: relative">
-    <canvas
-      id="drawCanvas"
-      width="720"
-      height="1280"
-      style="position: absolute"
-    ></canvas>
-    <video id="video" class="bg" width="720" height="1280"></video>
+  <div>
+     <!--  -->
+    <div class="video-canvas" style="position: relative">
+      <canvas
+        id="drawCanvas"
+        width="720"
+        height="1280"
+        style="position: absolute"
+      ></canvas>
+      <video id="video" class="bg" width="720" height="1280"></video>
+    </div>
+    <p>
+      <el-button @click="openMedia">打开</el-button>
+      <el-button @click="closeMedia">关闭</el-button>
+      <el-button @click="startDetect">开始检测</el-button>
+      <el-button @click="stopDetect">停止检测</el-button>
+      <el-button @click="changeCamera">切换摄像头</el-button>
+      <audio id="global" src=""></audio>
+    </p>
   </div>
-  <p>
-    <el-button @click="openMedia">打开</el-button>
-    <el-button @click="closeMedia">关闭</el-button>
-    <el-button @click="startDetect">开始检测</el-button>
-    <el-button @click="stopDetect">停止检测</el-button>
-    <el-button @click="changeCamera">切换摄像头</el-button>
-    <audio id="global" src=""></audio>
-  </p>
+ 
 </template>
 
 <script setup>
@@ -331,7 +334,7 @@ function drawLine(start, end) {
   ctx.stroke(); //绘制路径。
 }
 
-function drawLine(canvasObj, x1, y1, x2, y2, strokeStyle, lineWidth) {
+function drawLine1(canvasObj, x1, y1, x2, y2, strokeStyle, lineWidth) {
   canvasObj.beginPath(); //开始画线
   canvasObj.moveTo(x1, y1); //画线起点
   canvasObj.lineTo(x2, y2); //画线终点
