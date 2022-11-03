@@ -581,7 +581,7 @@
             alert("关键点检测没有开始");
         }
     }
-</scrip>
+</script>
 
 
 <style>

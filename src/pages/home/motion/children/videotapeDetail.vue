@@ -62,9 +62,15 @@ export default {
       show
     };
   },
+  data(){
+    return {
+      sportTypeName:"",
+      sportTypeId:""
+    }
+  },
   mounted(){
-    sportTypeName = this.$route.params.sportTypeName
-    sportTypeId = this.$route.params.sportTypeId
+    this.sportTypeName = this.$route.params.sportTypeName
+    this.sportTypeId = this.$route.params.sportTypeId
     
     // document.getElementById('placeholders').addEventListener('click',
     //   // this.uploadVideo
@@ -256,6 +262,7 @@ export default {
   height: 100%;
   .headerStyle{
     height: 44px;
+    min-height: 44px;
     background:#8B64F1;
     display: flex;
     justify-content: space-between;
