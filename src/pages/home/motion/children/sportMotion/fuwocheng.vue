@@ -4,10 +4,10 @@
     <canvas id="drawCanvas" class="output"></canvas>
     <div>
       <button @click="openMedia">打开</button>
-      <el-button @click="closeMedia">关闭</el-button>
-      <el-button @click="startDetect">开始检测</el-button>
-      <el-button @click="stopDetect">停止检测</el-button>
-      <el-button @click="changeCamera">切换摄像头</el-button>
+      <button @click="closeMedia">关闭</button>
+      <button @click="startDetect">开始检测</button>
+      <button @click="stopDetect">停止检测</button>
+      <button @click="changeCamera">切换摄像头</button>
     </div>
     <div class="count-content">
       <p id="tips1" class="count-tip">范围提示： {{ tipPic }}</p>
@@ -25,19 +25,22 @@ let video1, text, canvas, ctx;
 let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts;
 let flag_1, audio, point, playList;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
+// console.log(window.Pose)
 const pose = new Pose({
-    locateFile: () => {
+    locateFile: (file) => {
     //locateFile: (file) => {
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
       // return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;  //这个模型还是放到服务器上比较好
-      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js`;  //这个模型还是放到服务器上比较好
+      // return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js`;  //这个模型还是放到服务器上比较好
     },
   });
-  console.log("pose=", pose)
 function init() {
   //video1 = document.querySelector("video5");  这个获取的结果是null
   video1 = document.getElementById("video5");
   text = document.getElementById("text");
   canvas = document.getElementById("drawCanvas");
+  canvas.width = 320;
+  canvas.height = 320;
   //获得 2d 上下文对象，这个对象就是用于描绘和写字的对象
   ctx = canvas.getContext("2d");
   
@@ -194,8 +197,8 @@ function printResults(results) {
 function detectAction(results) {
   document.body.classList.add("loaded");
   ctx.save();
-  ctx.clearRect(0, 0, out5.width, out5.height);
-  ctx.drawImage(results.image, 0, 0, out5.width, out5.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
   var i,
     flag_detect = 0;
   // console.log(results.poseLandmarks);
@@ -212,57 +215,57 @@ function detectAction(results) {
 
   if (flag_detect == 0) {
     // document.getElementById("tips1").innerHTML = "人物在画面范围内";
-    tips_pic = "人物在画面范围内";
+    tipPic = "人物在画面范围内";
     //可以开始进行俯卧撑的判断
     //分情况使用不同的点 头在画面左边使用左边身体的点 头在画面右边使用右边身体的点
     if (
       results.poseLandmarks[POSE_LANDMARKS.NOSE].x <=
       results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER]
     ) {
-      Point_shoulder = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].y * 480,
+      var Point_shoulder = {
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].y * video1.height,
       };
-      Point_hip = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].y * 480,
+      var Point_hip = {
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].y * video1.height,
       };
-      Point_ankle = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].y * 480,
+      var Point_ankle = {
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].y * video1.height,
       };
-      Point_elbow = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].y * 480,
+      var Point_elbow = {
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].y * video1.height,
       };
-      Point_wrist = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].y * 480,
+      var Point_wrist = {
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].y * video1.height,
       };
     } else {
-      Point_shoulder = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].y * 480,
+      var Point_shoulder = {
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].y * video1.height,
       };
-      Point_hip = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * 480,
+      var Point_hip = {
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * video1.height,
       };
-      Point_ankle = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * 480,
+      var Point_ankle = {
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * video1.height,
       };
-      Point_elbow = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].y * 480,
+      var Point_elbow = {
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].y * video1.height,
       };
-      Point_wrist = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].x * 480,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].y * 480,
+      var Point_wrist = {
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].x * video1.width,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].y * video1.height,
       };
     }
     //拿到点后开始判断角度
-    angle1 = getAngle(Point_shoulder, Point_hip, Point_ankle);
+    var angle1 = getAngle(Point_shoulder, Point_hip, Point_ankle);
     if (angle1 < 160) {
       drawLine(
         ctx,
@@ -286,19 +289,19 @@ function detectAction(results) {
         Math.abs(Point_shoulder.Y - Point_hip.Y) >
         Math.abs(Point_ankle.Y - Point_hip.Y)
       ) {
-        tips = "请勿塌腰";
+        sportTip = "请勿塌腰";
       } else {
-        tips = "请绷直身体";
+        sportTip = "请绷直身体";
       }
     } else {
-      tips = "暂无";
+      sportTip = "暂无";
       //开始判断是否完成一次俯卧撑
       //angle2是肩膀、脚踝、肩膀X脚踝Y三点所成的角度
-      angle2 = getAngle(Point_shoulder, Point_ankle, {
+      var angle2 = getAngle(Point_shoulder, Point_ankle, {
         X: Point_shoulder.X,
         Y: Point_ankle.Y,
       });
-      angle3 = getAngle(Point_shoulder, Point_elbow, Point_wrist);
+      var angle3 = getAngle(Point_shoulder, Point_elbow, Point_wrist);
       //判断是否完成一次俯卧撑的条件
       //1、angle2<10度
       //2、肩膀、肘部和手腕所成的角度尽量小
@@ -306,8 +309,8 @@ function detectAction(results) {
         //可以计数状态
         if (angle2 < 10 && angle3 < 120) {
           score += 1;
-          flag_1 = 0;
         }
+        flag_1 = 0;
       }
       if (flag_1 == 0) {
         //不可计数状态
@@ -317,10 +320,10 @@ function detectAction(results) {
       }
     }
   } else {
-    tips_pic = "人物在画面范围外";
+    tipPic = "人物在画面范围外";
   }
-  document.getElementById("tips1").innerHTML = "范围提示：" + tips_pic;
-  document.getElementById("tips2").innerHTML = "动作提示：" + tips;
+  document.getElementById("tips1").innerHTML = "范围提示：" + tipPic;
+  document.getElementById("tips2").innerHTML = "动作提示：" + sportTip;
   document.getElementById("num").innerHTML = "计数：" + score;
 }
 
@@ -355,7 +358,7 @@ function manInFrame(results) {
   if (results.poseLandmarks == undefined) {
     return -1; //画面中不存在人
   } else {
-    for (i = 0; i < 33; i++) {
+    for (let i = 0; i < 33; i++) {
       if (
         results.poseLandmarks[i].x >= 1 ||
         results.poseLandmarks[i].y >= 1
