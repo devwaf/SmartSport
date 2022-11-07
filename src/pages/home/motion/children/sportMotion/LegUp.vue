@@ -1,106 +1,115 @@
 <template>
   <div>
-     <!--  -->
+    <!--  -->
     <div class="video-canvas" style="position: relative">
-      <canvas
-        id="drawCanvas"
-        width="720"
-        height="1280"
-        style="position: absolute"
-      ></canvas>
-      <video id="video" class="bg" width="720" height="1280"></video>
+      <canvas id="drawCanvas" style="position: absolute"></canvas>
+      <video id="video" class="input_video" width="720" height="1280"></video>
     </div>
     <p>
-      <el-button @click="openMedia">打开</el-button>
-      <el-button @click="closeMedia">关闭</el-button>
-      <el-button @click="startDetect">开始检测</el-button>
-      <el-button @click="stopDetect">停止检测</el-button>
-      <el-button @click="changeCamera">切换摄像头</el-button>
-      <audio id="global" src=""></audio>
+      <button @click="openMedia">打开摄像头</button>
+      <button @click="closeMedia">关闭摄像头</button>
+      <button @click="startDetect">开始检测</button>
+      <button @click="stopDetect">停止检测</button>
+      <button @click="changeCamera">切换摄像头</button>
+      <audio id="audio_num" src=""></audio>
     </p>
   </div>
- 
+
 </template>
 
 <script setup>
+import { onMounted, ref } from "vue";
 import { Pose } from "@mediapipe/pose";
-var left_legLength = 0;
-var right_legLength = 0;
-var leftFinishedTimes = 0;
-var rightFinishedTimes = 0;
-var left_prev_knee = 0;
-var right_prev_knee = 0;
-var left_up = false;
-var right_up = false;
-var left_finished = false;
-var right_finished = false;
-var narrow = 0.75;
+
+let left_legLength, right_legLength, leftFinishedTimes, rightFinishedTimes;
+let left_prev_knee, right_prev_knee, left_up, right_up, left_finished, right_finished
+let narrow, left_warn_times, right_warn_times, detectAnswer;
 const warn_fps = 30;
-var left_warn_times = warn_fps;
-var right_warn_times = warn_fps;
-var detectAnswer;
-var allow_count = false;
 
-var video1 = document.querySelector("video");
-var text = document.getElementById("text");
-var canvas = document.getElementById("drawCanvas");
-//获得 2d 上下文对象，这个对象就是用于描绘和写字的对象
-var ctx = canvas.getContext("2d");
-var mediaStreamTrack;
-// flag_videoisOpen用于记录摄像头是否开启的状态
-var flag_videoisOpen = false;
-// flag_detectisStart用于记录姿态检测是否开始的状态
-var flag_detectisStart = false;
+let video1, text, canvas, ctx;
+let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts;
+let flag_count, audio, point, playList;
 
-let audio,
-  point = 0,
-  playList = [];
-
-// 一堆兼容代码
-window.URL = window.URL || window.webkitURL || window.mozURL || window.msURL;
-if (navigator.mediaDevices === undefined) {
-  navigator.mediaDevices = {};
-}
-if (navigator.mediaDevices.getUserMedia === undefined) {
-  navigator.mediaDevices.getUserMedia = function (constraints) {
-    var getUserMedia =
-      navigator.webkitGetUserMedia ||
-      navigator.mozGetUserMedia ||
-      navigator.msGetUserMedia;
-    if (!getUserMedia) {
-      return Promise.reject(
-        new Error("getUserMedia is not implemented in this browser")
-      );
-    }
-    return new Promise(function (resolve, reject) {
-      getUserMedia.call(navigator, constraints, resolve, reject);
-    });
-  };
-}
-
-//摄像头调用配置
-var mediaOpts = {
-  audio: false,
-  video: true,
-  video: { facingMode: "environment", width: 720, height: 1280 }, // 或者 "user"
-};
 
 const pose = new Pose({
   locateFile: (file) => {
-    return `http://127.0.0.1:8080/@mediapipe/pose/${file}`;
+    return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
   },
 });
 
-// MediaPipe Pose的相关配置
-pose.setOptions({
-  modelComplexity: 1,
-  smoothLandmarks: true,
-  enableSegmentation: true,
-  smoothSegmentation: true,
-  minDetectionConfidence: 0.8,
-  minTrackingConfidence: 0.5,
+function init() {
+  left_legLength = 0;
+  right_legLength = 0;
+  leftFinishedTimes = 0;
+  rightFinishedTimes = 0;
+  left_prev_knee = 0;
+  right_prev_knee = 0;
+  left_up = false;
+  right_up = false;
+  left_finished = false;
+  right_finished = false;
+  narrow = 0.75;
+  left_warn_times = warn_fps;
+  right_warn_times = warn_fps;
+  video1 = document.querySelector("video");
+  text = document.getElementById("text");
+  canvas = document.getElementById("drawCanvas");
+
+  //获得 2d 上下文对象，这个对象就是用于描绘和写字的对象
+  ctx = canvas.getContext("2d");
+  // flag_videoisOpen用于记录摄像头是否开启的状态
+  flag_videoisOpen = false;
+  // flag_detectisStart用于记录姿态检测是否开始的状态
+  flag_detectisStart = false;
+  point = 0,
+  playList = [];
+
+
+  // 一堆兼容代码
+  window.URL = window.URL || window.webkitURL || window.mozURL || window.msURL;
+  if (navigator.mediaDevices === undefined) {
+    navigator.mediaDevices = {};
+  }
+  if (navigator.mediaDevices.getUserMedia === undefined) {
+    navigator.mediaDevices.getUserMedia = function (constraints) {
+      var getUserMedia =
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia;
+      if (!getUserMedia) {
+        return Promise.reject(
+          new Error("getUserMedia is not implemented in this browser")
+        );
+      }
+      return new Promise(function (resolve, reject) {
+        getUserMedia.call(navigator, constraints, resolve, reject);
+      });
+    };
+  }
+
+  //摄像头调用配置
+  mediaOpts = {
+    audio: false,
+    video: true,
+    video: { facingMode: "environment", width: 720, height: 1280 }, // 或者 "user"
+  };
+
+  // MediaPipe Pose的相关配置
+  pose.setOptions({
+    modelComplexity: 1,
+    smoothLandmarks: true,
+    enableSegmentation: true,
+    smoothSegmentation: true,
+    minDetectionConfidence: 0.8,
+    minTrackingConfidence: 0.5,
+  });
+  pose.onResults(printResults);
+}
+onMounted(() => {
+  init();
 });
-pose.onResults(printResults);
+
+// var allow_count = false;
 
 // 回调
 function successFunc(stream) {
@@ -230,8 +239,8 @@ function detectAction(results) {
     if (
       left_finished &&
       results.poseLandmarks[27].y * canvas.height -
-        results.poseLandmarks[23].y * canvas.height >
-        narrow * left_legLength
+      results.poseLandmarks[23].y * canvas.height >
+      narrow * left_legLength
     ) {
       //完成1次且腿放下來
       leftFinishedTimes += 1;
@@ -292,8 +301,8 @@ function detectAction(results) {
     if (
       right_finished &&
       results.poseLandmarks[28].y * canvas.height -
-        results.poseLandmarks[24].y * canvas.height >
-        narrow * right_legLength
+      results.poseLandmarks[24].y * canvas.height >
+      narrow * right_legLength
     ) {
       //完成1次且腿放下來
       rightFinishedTimes += 1;
@@ -550,4 +559,5 @@ function playAudio() {
 }
 </script>
 
-<style></style>
+<style>
+</style>
