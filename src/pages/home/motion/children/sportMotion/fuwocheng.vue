@@ -1,7 +1,8 @@
 <template>
   <div class="sport-container">
+    <canvas id="drawCanvas" class="output" style="position: absolute;"></canvas>
     <video id="video5" class="input_video"></video>
-    <canvas id="drawCanvas" class="output"></canvas>
+
     <div>
       <button @click="openMedia">打开</button>
       <button @click="closeMedia">关闭</button>
@@ -14,7 +15,8 @@
       <p id="tips2" class="count-tip">动作提示： {{ sportTip }}</p>
       <p id="num" class="count-tip">计数： {{ score }}</p>
     </div>
-    <div id="controlsElement5" style="visibility: hidden; display: none" class="control5"></div>
+    <audio id="audio_num" style="display: none;"></audio>
+    <!-- <div id="controlsElement5" style="visibility: hidden; display: none" class="control5"></div> -->
   </div>
 </template>
 
@@ -23,8 +25,9 @@ import { onMounted, ref } from "vue";
 import { Pose } from "@mediapipe/pose";
 let video1, text, canvas, ctx;
 let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts;
-let flag_1, audio, point, playList;
+let flag_count, audio, point, playList;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
+let videoWidth, videoHeight;
 // console.log(window.Pose)
 const pose = new Pose({
     locateFile: (file) => {
@@ -35,12 +38,10 @@ const pose = new Pose({
     },
   });
 function init() {
-  //video1 = document.querySelector("video5");  这个获取的结果是null
-  video1 = document.getElementById("video5");
+  video1 = document.querySelector("video");  //这个获取的结果是null
+  //video1 = document.getElementById("video5");
   text = document.getElementById("text");
   canvas = document.getElementById("drawCanvas");
-  canvas.width = 320;
-  canvas.height = 320;
   //获得 2d 上下文对象，这个对象就是用于描绘和写字的对象
   ctx = canvas.getContext("2d");
   
@@ -50,8 +51,11 @@ function init() {
   flag_detectisStart = false;
 
   score = 0,
-  flag_1 = 0;
-  audio,
+  flag_count = false;
+  audio = document.getElementById('audio_num');
+  audio.addEventListener("ended", ()=>{
+    playAudio();
+  })
   point = 0,
   playList = [];
 
@@ -76,14 +80,12 @@ function init() {
       });
     };
   }
-
   //摄像头调用配置
   mediaOpts = {
     audio: false,
     video: true,
-    video: { facingMode: "environment", width: 720, height: 1280 }, // 或者 "user"
+    video: { facingMode: "environment"}, // 或者 "user"
   };
-
   // MediaPipe Pose的相关配置
   pose.setOptions({
     modelComplexity: 1,
@@ -110,13 +112,18 @@ function successFunc(stream) {
     video1.src =
       (window.URL && window.URL.createObjectURL(stream)) || stream;
   }
+  video1.addEventListener('canplay', function(){
+    videoWidth = video1.offsetWidth;
+    videoHeight = video1.offsetHeight;
+  })
   video1.play();
+  console.log(video1);
   console.log("摄像头已开启");
   flag_videoisOpen = true;
 }
 
 function errorFunc(err) {
-  alert('出错啦!', err.name);
+  alert('调用摄像头出错啦!', err.name);
 }
 
 // 正式启动摄像头
@@ -195,25 +202,7 @@ function printResults(results) {
 }
 
 function detectAction(results) {
-  document.body.classList.add("loaded");
-  ctx.save();
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
-  var i,
-    flag_detect = 0;
-  // console.log(results.poseLandmarks);
-  if (results.poseLandmarks == undefined) {
-    flag_detect = 1;
-  } else {
-    for (i = 0; i < 33; i++) {
-      if (results.poseLandmarks[i].x >= 1 || results.poseLandmarks[i].y >= 1) {
-        flag_detect = 1;
-        break;
-      }
-    }
-  }
-
-  if (flag_detect == 0) {
+  if(manInFrame(results) == 1){
     // document.getElementById("tips1").innerHTML = "人物在画面范围内";
     tipPic = "人物在画面范围内";
     //可以开始进行俯卧撑的判断
@@ -223,49 +212,50 @@ function detectAction(results) {
       results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER]
     ) {
       var Point_shoulder = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].y * videoHeight,
       };
       var Point_hip = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].y * videoHeight,
       };
       var Point_ankle = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].y * videoHeight,
       };
       var Point_elbow = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].y * videoHeight,
       };
       var Point_wrist = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].y * videoHeight,
       };
     } else {
       var Point_shoulder = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].y * videoHeight,
       };
       var Point_hip = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * videoHeight,
       };
       var Point_ankle = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * videoHeight,
       };
       var Point_elbow = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ELBOW].y * videoHeight,
       };
       var Point_wrist = {
-        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].x * video1.width,
-        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].y * video1.height,
+        X: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].y * videoHeight,
       };
     }
     //拿到点后开始判断角度
     var angle1 = getAngle(Point_shoulder, Point_hip, Point_ankle);
+    //console.log('angle3=',angle3)
     if (angle1 < 160) {
       drawLine(
         ctx,
@@ -305,17 +295,21 @@ function detectAction(results) {
       //判断是否完成一次俯卧撑的条件
       //1、angle2<10度
       //2、肩膀、肘部和手腕所成的角度尽量小
-      if (flag_1 == 1) {
+      if (flag_count) {
         //可以计数状态
         if (angle2 < 10 && angle3 < 120) {
           score += 1;
+          if(playRules(score)){
+            playByInput(score);
+          }
+          flag_count = false;
         }
-        flag_1 = 0;
+        
       }
-      if (flag_1 == 0) {
+      if (!flag_count) {
         //不可计数状态
         if (angle2 > 15 && angle3 > 150) {
-          flag_1 = 1;
+          flag_count = true;
         }
       }
     }
@@ -417,16 +411,12 @@ function clearFinishedTimes() {
   rightFinishedTimes = 0;
 }
 
-function updateLegLen(legLength, ankle_y, hip_y) {
-  var newLen = ankle_y - hip_y;
-  return newLen > legLength ? newLen : legLength;
-}
 
 // 获取三点所成直线角度
 function getAngle(B, A, C) {
-  var AB = Math.sqrt(Math.pow(A.x - B.x, 2) + Math.pow(A.y - B.y, 2));
-  var AC = Math.sqrt(Math.pow(A.x - C.x, 2) + Math.pow(A.y - C.y, 2));
-  var BC = Math.sqrt(Math.pow(B.x - C.x, 2) + Math.pow(B.y - C.y, 2));
+  var AB = Math.sqrt(Math.pow(A.X - B.X, 2) + Math.pow(A.Y - B.Y, 2));
+  var AC = Math.sqrt(Math.pow(A.X - C.X, 2) + Math.pow(A.Y - C.Y, 2));
+  var BC = Math.sqrt(Math.pow(B.X - C.X, 2) + Math.pow(B.Y - C.Y, 2));
   var cosA =
     (Math.pow(AB, 2) + Math.pow(AC, 2) - Math.pow(BC, 2)) / (2 * AB * AC);
   var angleA = Math.round((Math.acos(cosA) * 180) / Math.PI);
@@ -490,8 +480,7 @@ function playAudio() {
   while (1) {
     if (point === playList.length) break;
     // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
-    audio = document.getElementById("global");
-    audio.src = `./${playList[point]}.mp3`;
+    audio.src = `./public/static/audioFile/${playList[point]}.mp3`;
     console.log(audio.src);
     audio.play();
     point++;
@@ -511,5 +500,6 @@ function playAudio() {
   .input_video {
     width: 100%;
   }
+
 }
 </style>
