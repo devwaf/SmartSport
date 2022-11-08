@@ -116,8 +116,9 @@ function successFunc(stream) {
     videoWidth = video1.offsetWidth;
     videoHeight = video1.offsetHeight;
   })
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
   video1.play();
-  console.log(video1);
   console.log("摄像头已开启");
   flag_videoisOpen = true;
 }
@@ -379,7 +380,8 @@ function writeText(
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
   // 重置宽或高可以清空画布
-  canvas.width = canvas.width;
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
   pose.send({ image: video1 });
 }
 
