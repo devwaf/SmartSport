@@ -3,7 +3,7 @@
     <!--  -->
     <div class="video-canvas" style="position: relative">
       <canvas id="drawCanvas" style="position: absolute"></canvas>
-      <video id="video" class="input_video" width="720" height="1280"></video>
+      <video id="video" class="input_video"></video>
     </div>
     <p>
       <button @click="openMedia">打开摄像头</button>
@@ -29,6 +29,7 @@ const warn_fps = 30;
 let video1, text, canvas, ctx;
 let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts;
 let flag_count, audio, point, playList;
+let videoWidth, videoHeight;
 
 
 const pose = new Pose({
@@ -63,7 +64,10 @@ function init() {
   flag_detectisStart = false;
   point = 0,
   playList = [];
-
+  audio = document.getElementById('audio_num');
+  audio.addEventListener("ended", ()=>{
+    playAudio();
+  })
 
   // 一堆兼容代码
   window.URL = window.URL || window.webkitURL || window.mozURL || window.msURL;
@@ -120,6 +124,10 @@ function successFunc(stream) {
   } else {
     video1.src = (window.URL && window.URL.createObjectURL(stream)) || stream;
   }
+  video1.addEventListener('canplay', function(){
+    videoWidth = video1.offsetWidth;
+    videoHeight = video1.offsetHeight;
+  })
   video1.play();
   console.log("摄像头已开启");
   flag_videoisOpen = true;
@@ -200,12 +208,12 @@ function detectAction(results) {
   if (manInFrame(results) != 1) {
     ctx.font = "20px Arial"; //设置字号和字体
     ctx.fillStyle = "#FF0000"; //设置字体颜色
-    ctx.fillText("无法检测，请将全身置入相机画面！", 400, 20);
+    ctx.fillText("无法检测，请将全身置入相机画面！", 40, 20);
   } else {
     detectAnswer = detectLegup(
       left_prev_knee,
-      results.poseLandmarks[25].y * canvas.height,
-      results.poseLandmarks[23].y * canvas.height,
+      results.poseLandmarks[25].y * videoHeight,
+      results.poseLandmarks[23].y * videoHeight,
       left_legLength,
       left_up,
       0.3,
@@ -223,8 +231,8 @@ function detectAction(results) {
     ) {
       //某一条腿重新抬起时，更新腿长
       left_legLength =
-        results.poseLandmarks[28].y * canvas.height -
-        results.poseLandmarks[24].y * canvas.height;
+        results.poseLandmarks[28].y * videoHeight -
+        results.poseLandmarks[24].y * videoHeight;
     } else if (
       left_up == false &&
       !left_finished &&
@@ -238,8 +246,8 @@ function detectAction(results) {
 
     if (
       left_finished &&
-      results.poseLandmarks[27].y * canvas.height -
-      results.poseLandmarks[23].y * canvas.height >
+      results.poseLandmarks[27].y * videoHeight -
+      results.poseLandmarks[23].y * videoHeight >
       narrow * left_legLength
     ) {
       //完成1次且腿放下來
@@ -256,9 +264,9 @@ function detectAction(results) {
       drawLine(
         ctx,
         0,
-        results.poseLandmarks[25].y * canvas.height,
-        canvas.width,
-        results.poseLandmarks[25].y * canvas.height,
+        results.poseLandmarks[25].y * videoHeight,
+        videoWidth,
+        results.poseLandmarks[25].y * videoHeight,
         ctx.fillStyle,
         5
       );
@@ -267,8 +275,8 @@ function detectAction(results) {
 
     detectAnswer = detectLegup(
       right_prev_knee,
-      results.poseLandmarks[26].y * canvas.height,
-      results.poseLandmarks[24].y * canvas.height,
+      results.poseLandmarks[26].y * videoHeight,
+      results.poseLandmarks[24].y * videoHeight,
       right_legLength,
       right_up,
       0.3,
@@ -286,8 +294,8 @@ function detectAction(results) {
     ) {
       //某一条腿重新抬起时，更新腿长
       right_legLength =
-        results.poseLandmarks[27].y * canvas.height -
-        results.poseLandmarks[23].y * canvas.height;
+        results.poseLandmarks[27].y * videoHeight -
+        results.poseLandmarks[23].y * videoHeight;
     } else if (
       right_up == false &&
       !right_finished &&
@@ -300,8 +308,8 @@ function detectAction(results) {
     }
     if (
       right_finished &&
-      results.poseLandmarks[28].y * canvas.height -
-      results.poseLandmarks[24].y * canvas.height >
+      results.poseLandmarks[28].y * videoHeight -
+      results.poseLandmarks[24].y * videoHeight >
       narrow * right_legLength
     ) {
       //完成1次且腿放下來
@@ -318,9 +326,9 @@ function detectAction(results) {
       drawLine(
         ctx,
         0,
-        results.poseLandmarks[26].y * canvas.height,
-        canvas.width,
-        results.poseLandmarks[26].y * canvas.height,
+        results.poseLandmarks[26].y * videoHeight,
+        videoWidth,
+        results.poseLandmarks[26].y * videoHeight,
         ctx.fillStyle,
         5
       );
@@ -334,7 +342,7 @@ function detectAction(results) {
 }
 
 // 这个函数用于画线段
-function drawLine(start, end) {
+function drawLine1(start, end) {
   ctx.beginPath(); //新建一条path
   ctx.moveTo(start.X, start.Y); //把画笔移动到指定的坐标
   ctx.lineTo(end.X, end.Y); //绘制一条从当前位置到指定坐标(200, 50)的直线.
@@ -343,7 +351,7 @@ function drawLine(start, end) {
   ctx.stroke(); //绘制路径。
 }
 
-function drawLine1(canvasObj, x1, y1, x2, y2, strokeStyle, lineWidth) {
+function drawLine(canvasObj, x1, y1, x2, y2, strokeStyle, lineWidth) {
   canvasObj.beginPath(); //开始画线
   canvasObj.moveTo(x1, y1); //画线起点
   canvasObj.lineTo(x2, y2); //画线终点
@@ -373,7 +381,7 @@ function manInFrame(results) {
   if (results.poseLandmarks == undefined) {
     return -1; //画面中不存在人
   } else {
-    for (i = 0; i < 33; i++) {
+    for (let i = 0; i < 33; i++) {
       if (results.poseLandmarks[i].x >= 1 || results.poseLandmarks[i].y >= 1) {
         return 0; //画面中的人没有完全出现在画面中
       }
@@ -397,7 +405,8 @@ function writeText(
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
   // 重置宽或高可以清空画布
-  canvas.width = canvas.width;
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
   pose.send({ image: video1 });
 }
 
@@ -408,6 +417,7 @@ function startDetect() {
     window.setInte = setInterval(detectKeypoints, 200);
     console.log("正在加载模型");
     flag_detectisStart = true;
+    console.log("模型加载完成");
   } else {
     alert("请先开启摄像头");
   }
@@ -550,8 +560,7 @@ function playAudio() {
   while (1) {
     if (point === playList.length) break;
     // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
-    audio = document.getElementById("global");
-    audio.src = `./${playList[point]}.mp3`;
+    audio.src = `./public/static/audioFile/${playList[point]}.mp3`;
     console.log(audio.src);
     audio.play();
     point++;
@@ -560,4 +569,7 @@ function playAudio() {
 </script>
 
 <style>
+ .input_video{
+  width: 100%;
+ }
 </style>
