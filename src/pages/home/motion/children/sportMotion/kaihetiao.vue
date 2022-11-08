@@ -2,7 +2,7 @@
   <div>
     <div class="video-canvas" style="position: relative">
       <canvas id="drawCanvas" style="position: absolute"></canvas>
-      <video id="video" class="bg" width="720" height="1280"></video>
+      <video id="video" class="input_video"></video>
     </div>
     <p>
       <button @click="openMedia">打开</button>
@@ -12,6 +12,10 @@
       <button @click="changeCamera">切换摄像头</button>
       <audio id="audio_num" style="display: none;"></audio>
     </p>
+  <div>
+    <p>为保证检测准确，请放缓开合跳的频率</p>
+    <p>最好先摆出大字再抬起或放下手臂</p>
+  </div>
   </div>
 </template>
 
@@ -22,6 +26,7 @@ import { Pose } from "@mediapipe/pose";
 let video1, text, canvas, ctx, mediaStreamTrack;
 let flag_videoisOpen, flag_detectisStart;
 let score, flag_1, audio, point, playList, mediaOpts;
+let videoWidth, videoHeight;
 
 
 const pose = new Pose({
@@ -77,7 +82,7 @@ function init() {
   mediaOpts = {
     audio: false,
     video: true,
-    video: { facingMode: "environment", width: 720, height: 1280 }, // 或者 "user"
+    video: { facingMode: "environment"}, // 或者 "user"
   };
   
   // MediaPipe Pose的相关配置
@@ -106,6 +111,12 @@ function successFunc(stream) {
     video1.src =
       (window.URL && window.URL.createObjectURL(stream)) || stream;
   }
+  video1.addEventListener('canplay', function(){
+    videoWidth = video1.offsetWidth;
+    videoHeight = video1.offsetHeight;
+  })
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
   video1.play();
   console.log("摄像头已开启");
   flag_videoisOpen = true;
@@ -172,7 +183,6 @@ function changeCamera() {
 function printResults(results) {
   // 重置宽或高可以清空画布
 
-  // console.log(results.poseLandmarks);
   // 判断人体是否在画面中
   switch (manInFrame(results)) {
     default:
@@ -191,8 +201,7 @@ function printResults(results) {
 }
 
 function detectAction(results) {
-  var i,
-    flag_detect = 0;
+  var i,flag_detect = 0;
   if (results.poseLandmarks == undefined) {
     flag_detect = 1;
     ctx.font = "20px Arial"; //设置字号和字体
@@ -215,70 +224,70 @@ function detectAction(results) {
 
   if (flag_detect == 0) {
     // document.getElementById("tips1").innerHTML = "人物在画面范围内";
-    tips_pic = "人物在画面范围内";
+    // tips_pic = "人物在画面范围内";
     //可以开始进行俯卧撑的判断
     //取点，鼻子（nose）、左右肩中点、左右跨中点、左右脚踝、左右手腕
-    Point_nose = {
-      x: results.poseLandmarks[POSE_LANDMARKS.NOSE].x * video1.width,
-      y: results.poseLandmarks[POSE_LANDMARKS.NOSE].y * video1.height,
+    var Point_nose = {
+      x: results.poseLandmarks[POSE_LANDMARKS.NOSE].x * videoWidth,
+      y: results.poseLandmarks[POSE_LANDMARKS.NOSE].y * videoHeight,
     };
-    Point_left_shoulder = {
+    var Point_left_shoulder = {
       x:
         results.poseLandmarks[POSE_LANDMARKS.LEFT_SHOULDER].x *
-        video1.width,
+        videoWidth,
       y:
         results.poseLandmarks[POSE_LANDMARKS.LEFT_SHOULDER].y *
-        video1.height,
+        videoHeight,
     };
-    Point_right_shoulder = {
+    var Point_right_shoulder = {
       x:
         results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].x *
-        video1.width,
+        videoWidth,
       y:
         results.poseLandmarks[POSE_LANDMARKS.RIGHT_SHOULDER].y *
-        video1.height,
+        videoHeight,
     };
     // mid_shoulder 肩膀中点代替脖子
-    Point_mid_shoulder = {
+    var Point_mid_shoulder = {
       x: Math.abs((Point_left_shoulder.x + Point_right_shoulder.x) / 2),
       y: Math.abs((Point_left_shoulder.y + Point_right_shoulder.y) / 2),
     };
-    Point_left_hip = {
-      x: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].x * video1.width,
-      y: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].y * video1.height,
+    var Point_left_hip = {
+      x: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].x * videoWidth,
+      y: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].y * videoHeight,
     };
-    Point_right_hip = {
-      x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * video1.width,
-      y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * video1.height,
+    var Point_right_hip = {
+      x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * videoWidth,
+      y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * videoHeight,
     };
-    Point_mid_hip = {
+    var Point_mid_hip = {
       x: Math.abs((Point_left_hip.x + Point_right_hip.x) / 2),
       y: Math.abs((Point_left_hip.y + Point_right_hip.y) / 2),
     };
-    Point_left_ankle = {
-      x: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].x * video1.width,
-      y: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].y * video1.height,
+    var Point_left_ankle = {
+      x: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].x * videoWidth,
+      y: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].y * videoHeight,
     };
-    Point_right_ankle = {
-      x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * video1.width,
+    var Point_right_ankle = {
+      x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * videoWidth,
       y:
-        results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * video1.height,
+        results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * videoHeight,
     };
-    Point_left_wrist = {
-      x: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].x * video1.width,
-      y: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].y * video1.height,
+    var Point_left_wrist = {
+      x: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].x * videoWidth,
+      y: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].y * videoHeight,
     };
-    Point_right_wrist = {
-      x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].x * video1.width,
+    var Point_right_wrist = {
+      x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].x * videoWidth,
       y:
-        results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].y * video1.height,
+        results.poseLandmarks[POSE_LANDMARKS.RIGHT_WRIST].y * videoHeight,
     };
     //拿到点后开始判断角度
-    angle_head_neck = getAngle(Point_nose, Point_mid_shoulder, {
+    var angle_head_neck = getAngle(Point_nose, Point_mid_shoulder, {
       x: 1,
       y: Point_mid_shoulder.y,
     });
-    angle_left_shoulder_hip = getAngle(
+    var angle_left_shoulder_hip = getAngle(
       Point_left_shoulder,
       Point_left_hip,
       {
@@ -286,7 +295,7 @@ function detectAction(results) {
         y: Point_left_hip.y,
       }
     );
-    angle_right_shoulder_hip = getAngle(
+    var angle_right_shoulder_hip = getAngle(
       Point_right_shoulder,
       Point_right_hip,
       {
@@ -294,11 +303,11 @@ function detectAction(results) {
         y: Point_right_hip.y,
       }
     );
-    angle_left_hip_ankle = getAngle(Point_left_hip, Point_left_ankle, {
+    var angle_left_hip_ankle = getAngle(Point_left_hip, Point_left_ankle, {
       x: 1,
       y: Point_left_ankle.y,
     });
-    angle_right_hip_ankle = getAngle(Point_right_hip, Point_right_ankle, {
+    var angle_right_hip_ankle = getAngle(Point_right_hip, Point_right_ankle, {
       x: 1,
       y: Point_right_ankle.y,
     });
@@ -318,7 +327,7 @@ function detectAction(results) {
     }
     // 判断为站立状态后，开始检测第二个状态（大字型）
     if (flag_1 == 1) {
-      angle_neck_wrist = getAngle(
+      var angle_neck_wrist = getAngle(
         Point_left_wrist,
         Point_mid_shoulder,
         Point_right_wrist
@@ -329,17 +338,17 @@ function detectAction(results) {
       }
     }
     if (flag_1 == 2) {
-      angle_neck_wrist = getAngle(
+      var angle_neck_wrist = getAngle(
         Point_left_wrist,
         Point_mid_shoulder,
         Point_right_wrist
       );
-      angle_hip_ankle = getAngle(
+      var angle_hip_ankle = getAngle(
         Point_left_ankle,
         Point_mid_hip,
         Point_right_ankle
       );
-      console.log(angle_neck_wrist);
+      // console.log(angle_neck_wrist);
       if (
         angle_neck_wrist < 15 &&
         angle_hip_ankle > 25 &&
@@ -383,27 +392,13 @@ function drawLine1(canvasObj, x1, y1, x2, y2, strokeStyle, lineWidth) {
   canvasObj.closePath(); //结束画线
 }
 
-// 这个函数用于画点（圆）
-function drawCircle(center) {
-  ctx.beginPath();
-  // 参数：圆心X，圆心Y，半径，开始弧度，结束弧度，false顺时针
-  ctx.arc(
-    center.x * video1.width,
-    center.y * video1.height,
-    5,
-    0,
-    2 * Math.PI,
-    false
-  );
-  ctx.stroke();
-}
 
 // 这个函数用于检测画面中是否有完整的人体
 function manInFrame(results) {
   if (results.poseLandmarks == undefined) {
     return -1; //画面中不存在人
   } else {
-    for (i = 0; i < 33; i++) {
+    for (let i = 0; i < 33; i++) {
       if (
         results.poseLandmarks[i].x >= 1 ||
         results.poseLandmarks[i].y >= 1
@@ -430,7 +425,8 @@ function writeText(
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
   // 重置宽或高可以清空画布
-  canvas.width = canvas.width;
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
   pose.send({ image: video1 });
 }
 
@@ -438,9 +434,10 @@ function detectKeypoints() {
 function startDetect() {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 40);
+    window.setInte = setInterval(detectKeypoints, 180);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
     console.log("正在加载模型");
     flag_detectisStart = true;
+    console.log("模型加载完成");
   } else {
     alert("请先开启摄像头");
   }
@@ -535,7 +532,7 @@ function playAudio() {
     if (point === playList.length) break;
     // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
     audio = document.getElementById("audio_num");
-    audio.src = `./${playList[point]}.mp3`;
+    audio.src = `./public/static/audioFile/${playList[point]}.mp3`;
     console.log(audio.src);
     audio.play();
     point++;
@@ -544,4 +541,7 @@ function playAudio() {
 </script>
 
 <style>
+ .input_video{
+  width: 100%;
+ }
 </style>
