@@ -1,24 +1,18 @@
 <template>
-    <button>测试按钮</button>
-    <p> 测试文本</p>
-    <div class="video-canvas" style="position: relative">
-        <canvas id="drawCanvas" height="300" style="position: absolute; z-index: 1"></canvas>
-        <video id="video" class="input_video" height="300" style="
-        position: absolute;
-        z-index: -1;
-        transform: scale(0.3, 0.3);
-        transform-origin: 0.125rem 0.125rem;
-      "></video>
-        <video id="video_sample" height="300" style="position: absolute; z-index: -2"
-            src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>
-        <!--毽子操第一段视频part1.mp4 -->
-    </div>
     <div>
         <button @click="openMedia">打开</button>
         <button @click="closeMedia">关闭</button>
         <button @click="startDetect">开始检测</button>
         <button @click="stopDetect">停止检测</button>
         <button @click="changeCamera">切换摄像头</button>
+    </div>
+    <div class="video-canvas" style="position: relative">
+        <canvas id="drawCanvas" style="position: absolute; z-index: 1"></canvas>
+        <video id="video" class="input_video" style="position: absolute;z-index: -1;
+        transform: scale(0.5, 0.8);transform-origin: 0.125rem 0.125rem;" ></video>
+        <video id="video_sample" style="position: absolute; z-index: -2"
+            src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>
+        <!--毽子操第一段视频part1.mp4 -->
     </div>
     <audio id="audio_num" style="display: none;"></audio>
 </template>
@@ -32,14 +26,14 @@ let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts, setting;
 let score_l, score_r, flag_status, flag_judge1, flag_direction, flag;
 let flag_count, audio, point, playList, flag_SampleVideoisPlay, flag_startAction;
 // let tipPic = ref(""), score = ref(0), sportTip = ref("");
-
 let videoWidth, videoHeight;
+
 //第一段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4
 //第二段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667992201554.mp4
 //第三段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667992291747.mp4
-const videoNameList = ["", "1667990968211", "1667992201554", "1667992291747"];
+const videoNameList = ["7355608", "1667990968211", "1667992201554", "1667992291747"];
 
-const numGoal = [10, 10, 10];  //定义每个阶段左右各完成几个
+const numGoal = [10, 10, 10];  //定义每个阶段左右两边各完成几个
 
 const pose = new Pose({
     locateFile: (file) => {
@@ -79,6 +73,11 @@ function init() {
     })
     point = 0,
     playList = [];
+
+    //console.log(document.documentElement.clientWidth);
+    //console.log(document.documentElement.clientHeight);
+    let sampleVideo = document.getElementById('video_sample');
+    sampleVideo.width = document.documentElement.clientWidth;
 
     // 一堆兼容代码        
     window.URL = window.URL || window.webkitURL || window.mozURL || window.msURL;
@@ -177,13 +176,13 @@ function changeCamera() {
             break;
         case 'user':
             mediaOpts.video = { facingMode: 'environment', width: 720, height: 1280 };
-            video1.setAttribute("style", "position: absolute;z-index: -1;transform: scale(0.3,0.3);transform-origin: .125rem .125rem;")
+            video1.setAttribute("style", "position: absolute;z-index: -1;transform: scale(0.5,0.8);transform-origin: .125rem .125rem;")
             setting.selfieMode = false;
             break;
         case 'environment':
             mediaOpts.video = { facingMode: 'user', width: 720, height: 1280 };
             // 对video1的操作：先缩放至原先的0.3倍大小，再沿Y轴旋转180度，最后将横纵坐标平移
-            video1.setAttribute("style", "position: absolute;  z-index: -1; transform: scale(0.3,0.3) rotateY(180deg) translateX(52.5rem) translateY(-93.5rem);")
+            video1.setAttribute("style", "position: absolute;  z-index: -1; transform: scale(0.5,0.8) rotateY(180deg) translateX(52.5rem) translateY(-93.5rem);")
             setting.selfieMode = true;
             break;
     }
@@ -195,6 +194,7 @@ function changeCamera() {
 // 这个函数用于播放视频
 function playSampleVideo() {
     var sampleVideo = document.getElementById("video_sample");
+    sampleVideo.width = document.documentElement.clientWidth;
     sampleVideo.play();
 }
 
@@ -269,7 +269,7 @@ function printResults(results) {
 }
 
 // 判断动作1
-function detectAction1(results, minDist = 150, minAngle = 150, num = numGoal[0]) {
+function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
     var point1 = [{ x: results.poseLandmarks[19].x * videoWidth, y: results.poseLandmarks[19].y * videoHeight },
     { x: results.poseLandmarks[28].x * videoWidth, y: results.poseLandmarks[28].y * videoHeight },
     { x: results.poseLandmarks[26].x * videoWidth, y: results.poseLandmarks[26].y * videoHeight },
@@ -335,7 +335,7 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = numGoal[0])
 }
 
 // 当人体全部处于画面中时，调用这个函数开始判断动作2
-function detectAction2(results, num = numGoal[1]) {
+function detectAction2(results, num = 10) {
     // 手部用中指代替
     Point_right_hand = {
         x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_INDEX].x * videoWidth,
@@ -431,7 +431,7 @@ function judgePart2(PointArray, minDist = 120, minAngle = 120) {
 }
 
 // 这个函数用于判断数组中的点是否满足毽子舞Part3的要求
-function detectAction3(results, minDist = 150, minAngle = 150, num = numGoal[2]) {
+function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
     point1 = [{ x: results.poseLandmarks[19].x * videoWidth, y: results.poseLandmarks[19].y * videoHeight },
     { x: results.poseLandmarks[27].x * videoWidth, y: results.poseLandmarks[27].y * videoHeight },
     { x: results.poseLandmarks[25].x * videoWidth, y: results.poseLandmarks[25].y * videoHeight },
@@ -601,15 +601,13 @@ function countDown() {
     }
     flag_startAction = true;
 }
-function fn() {
-
-}
+function fn() {}
 // 这个函数用于启动关键点检测
 function startDetect() {
-    pose.setOptions(setting);
+    // pose.setOptions(setting);
     if (flag_videoisOpen) {
         // 这个定时器需要在此函数外停止
-        window.setInte = setInterval(detectKeypoints, 200);
+        window.setInte = setInterval(detectKeypoints, 50000);  //这里原本定的是200，但是设置50000ms一次才能检测否则浏览器就会报OUT OF MEMORY，现在肯定是不符合需求的
         console.log("正在加载模型");
         flag_detectisStart = true;
         console.log("模型加载完成");
@@ -692,7 +690,7 @@ function playAudio() {
 
 
 <style>
-  .input_video {
+.input_video{
     width: 100%;
-  }
+}
 </style>
