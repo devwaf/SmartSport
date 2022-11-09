@@ -12,7 +12,7 @@
     </div>
     <div class="sport_inner_content">
       <Fuwocheng v-if="sportTypeName=='俯卧撑'" />
-      <Jzc v-else-if="sportTypeName=='键子操'" />
+      <Jzc v-else-if="sportTypeName=='毽子操'" />
       <JzcPartOne v-else-if="sportTypeName=='键子操1'" />
       <JzcPartTwo v-else-if="sportTypeName=='键子操2'" />
       <JzcPartThree v-else-if="sportTypeName=='键子操3'" />
@@ -71,7 +71,8 @@ export default {
   mounted(){
     this.sportTypeName = this.$route.params.sportTypeName
     this.sportTypeId = this.$route.params.sportTypeId
-    
+    console.log(this.sportTypeId)
+    console.log(this.sportTypeName)
     // document.getElementById('placeholders').addEventListener('click',
     //   // this.uploadVideo
     //   function(){
@@ -112,7 +113,7 @@ export default {
         this.$store.dispatch({
           type:'SportHistory/createHistory',
           data:{
-            sportTypeName:sportTypeName,
+            sportTypeName:this.sportTypeName,
             effectiveNum:0,
             fileStr:res.result.path,
             videoName:strVal,
@@ -157,6 +158,15 @@ export default {
               }else{
                 urlVal = 'static/fuwocheng.html'
               }
+              // if(sportTypeName == '俯卧撑'){
+              //   urlVal = 'static/fuwocheng.html'
+              // }else if(sportTypeName == '高抬腿'){
+              //   urlVal = 'static/LegUp.html'
+              // }else if(sportTypeName == '开合跳'){
+              //   urlVal = 'static/kaihetiao.html'
+              // }else{
+
+              // }
               console.log("请在h5 环境下运行");
               const frame = document.createElement("iframe")
               frame.width = "100%"
@@ -189,6 +199,15 @@ export default {
         }else{
           urlVal = 'static/fuwocheng.html'
         }
+        // if(sportTypeName == '俯卧撑'){
+        //   urlVal = 'static/fuwocheng.html'
+        // }else if(sportTypeName == '高抬腿'){
+        //   urlVal = 'static/LegUp.html'
+        // }else if(sportTypeName == '开合跳'){
+        //   urlVal = 'static/kaihetiao.html'
+        // }else{
+
+        // }
         console.log("请在h5 环境下运行");
         const frame = document.createElement("iframe")
         frame.width = "100%"
