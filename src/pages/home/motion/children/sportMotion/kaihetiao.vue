@@ -5,8 +5,8 @@
       <video id="video" class="input_video"></video>
     </div>
     <p>
-      <button @click="openMedia">打开</button>
-      <button @click="closeMedia">关闭</button>
+      <button @click="openMedia">开启摄像头</button>
+      <button @click="closeMedia">关闭摄像头</button>
       <button @click="startDetect">开始检测</button>
       <button @click="stopDetect">停止检测</button>
       <button @click="changeCamera">切换摄像头</button>
@@ -113,7 +113,7 @@ function successFunc(stream) {
   }
   video1.addEventListener('canplay', function(){
     videoWidth = video1.offsetWidth;
-    videoHeight = video1.offsetHeight;
+    videoHeight = videoWidth;
   })
   canvas.width = videoWidth;
   canvas.height = videoHeight;
@@ -156,21 +156,17 @@ function changeCamera() {
     default:
       mediaOpts.video = {
         facingMode: "environment",
-        width: 720,
-        height: 1280,
       };
       // pose.setOptions.selfieMode = false;
       break;
     case "user":
       mediaOpts.video = {
         facingMode: "environment",
-        width: 720,
-        height: 1280,
       };
       // pose.setOptions.selfieMode = false;
       break;
     case "environment":
-      mediaOpts.video = { facingMode: "user", width: 720, height: 1280 };
+      mediaOpts.video = { facingMode: "user"};
       // pose.setOptions.selfieMode = true;
       break;
   }

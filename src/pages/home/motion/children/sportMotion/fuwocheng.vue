@@ -1,11 +1,11 @@
 <template>
   <div class="sport-container">
     <canvas id="drawCanvas" class="output" style="position: absolute;"></canvas>
-    <video id="video5" class="input_video"></video>
+    <video id="video" class="input_video"></video>
 
     <div>
-      <button @click="openMedia">打开</button>
-      <button @click="closeMedia">关闭</button>
+      <button @click="openMedia">开启摄像头</button>
+      <button @click="closeMedia">关闭摄像头</button>
       <button @click="startDetect">开始检测</button>
       <button @click="stopDetect">停止检测</button>
       <button @click="changeCamera">切换摄像头</button>
@@ -31,14 +31,11 @@ let videoWidth, videoHeight;
 // console.log(window.Pose)
 const pose = new Pose({
     locateFile: (file) => {
-    //locateFile: (file) => {
-      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
-      // return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;  //这个模型还是放到服务器上比较好
-      // return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js`;  //这个模型还是放到服务器上比较好
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
     },
   });
 function init() {
-  video1 = document.querySelector("video");  //这个获取的结果是null
+  video1 = document.querySelector("video"); 
   //video1 = document.getElementById("video5");
   text = document.getElementById("text");
   canvas = document.getElementById("drawCanvas");
@@ -114,7 +111,7 @@ function successFunc(stream) {
   }
   video1.addEventListener('canplay', function(){
     videoWidth = video1.offsetWidth;
-    videoHeight = video1.offsetHeight;
+    videoHeight = videoWidth;   //由于手机的尺寸限定，先设置为宽高一致
   })
   canvas.width = videoWidth;
   canvas.height = videoHeight;
@@ -157,21 +154,17 @@ function changeCamera() {
     default:
       mediaOpts.video = {
         facingMode: "environment",
-        width: 720,
-        height: 1280,
       };
       // pose.setOptions.selfieMode = false;
       break;
     case "user":
       mediaOpts.video = {
         facingMode: "environment",
-        width: 720,
-        height: 1280,
       };
       // pose.setOptions.selfieMode = false;
       break;
     case "environment":
-      mediaOpts.video = { facingMode: "user", width: 720, height: 1280 };
+      mediaOpts.video = { facingMode: "user"};
       // pose.setOptions.selfieMode = true;
       break;
   }

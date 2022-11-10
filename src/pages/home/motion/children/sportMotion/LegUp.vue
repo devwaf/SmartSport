@@ -6,7 +6,7 @@
       <video id="video" class="input_video"></video>
     </div>
     <p>
-      <button @click="openMedia">打开摄像头</button>
+      <button @click="openMedia">开启摄像头</button>
       <button @click="closeMedia">关闭摄像头</button>
       <button @click="startDetect">开始检测</button>
       <button @click="stopDetect">停止检测</button>
@@ -95,7 +95,7 @@ function init() {
   mediaOpts = {
     audio: false,
     video: true,
-    video: { facingMode: "environment", width: 720, height: 1280 }, // 或者 "user"
+    video: { facingMode: "environment"}, // 或者 "user"
   };
 
   // MediaPipe Pose的相关配置
@@ -126,7 +126,7 @@ function successFunc(stream) {
   }
   video1.addEventListener('canplay', function(){
     videoWidth = video1.offsetWidth;
-    videoHeight = video1.offsetHeight;
+    videoHeight = videoWidth;
   })
   video1.play();
   console.log("摄像头已开启");
@@ -165,15 +165,15 @@ function changeCamera() {
   stopDetect();
   switch (mediaOpts.video.facingMode) {
     default:
-      mediaOpts.video = { facingMode: "environment", width: 720, height: 1280 };
+      mediaOpts.video = { facingMode: "environment"};
       // pose.setOptions.selfieMode = false;
       break;
     case "user":
-      mediaOpts.video = { facingMode: "environment", width: 720, height: 1280 };
+      mediaOpts.video = { facingMode: "environment"};
       // pose.setOptions.selfieMode = false;
       break;
     case "environment":
-      mediaOpts.video = { facingMode: "user", width: 720, height: 1280 };
+      mediaOpts.video = { facingMode: "user"};
       // pose.setOptions.selfieMode = true;
       break;
   }

@@ -1,7 +1,7 @@
 <template>
     <div>
-        <button @click="openMedia">打开</button>
-        <button @click="closeMedia">关闭</button>
+        <button @click="openMedia">开启摄像头</button>
+        <button @click="closeMedia">关闭摄像头</button>
         <button @click="startDetect">开始检测</button>
         <button @click="stopDetect">停止检测</button>
         <button @click="changeCamera">切换摄像头</button>
@@ -100,7 +100,7 @@ function init() {
     mediaOpts = {
         audio: false,
         video: true,
-        video: { facingMode: 'environment', width: 720, height: 1280 }, // 或者 "user"
+        video: { facingMode: 'environment'}, // 或者 "user"
     }
     // MediaPipe Pose的相关配置 
     setting = {
@@ -131,7 +131,7 @@ function successFunc(stream) {
     }
     video1.addEventListener('canplay', function () {
         videoWidth = video1.offsetWidth;
-        videoHeight = video1.offsetHeight;
+        videoHeight = videoWidth;
     })
     canvas.width = videoWidth;
     canvas.height = videoHeight;
@@ -171,16 +171,16 @@ function changeCamera() {
     stopDetect();
     switch (mediaOpts.video.facingMode) {
         default:
-            mediaOpts.video = { facingMode: 'environment', width: 720, height: 1280 };
+            mediaOpts.video = { facingMode: 'environment'};
             // pose.setOptions.selfieMode = false;
             break;
         case 'user':
-            mediaOpts.video = { facingMode: 'environment', width: 720, height: 1280 };
+            mediaOpts.video = { facingMode: 'environment'};
             video1.setAttribute("style", "position: absolute;z-index: -1;transform: scale(0.5,0.8);transform-origin: .125rem .125rem;")
             setting.selfieMode = false;
             break;
         case 'environment':
-            mediaOpts.video = { facingMode: 'user', width: 720, height: 1280 };
+            mediaOpts.video = { facingMode: 'user'};
             // 对video1的操作：先缩放至原先的0.3倍大小，再沿Y轴旋转180度，最后将横纵坐标平移
             video1.setAttribute("style", "position: absolute;  z-index: -1; transform: scale(0.5,0.8) rotateY(180deg) translateX(52.5rem) translateY(-93.5rem);")
             setting.selfieMode = true;
