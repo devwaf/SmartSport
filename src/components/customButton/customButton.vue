@@ -49,6 +49,7 @@ let typeIcons = {
     color: #FFFFFF;
     background-color: #36C2A4;
     border-radius: 10px;
+    user-select: none;
     .svg-icon{
         width: 30px;
         height: 30px;
