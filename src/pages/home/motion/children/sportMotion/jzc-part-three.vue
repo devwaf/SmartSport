@@ -15,18 +15,24 @@
       style="z-index: -1"
     ></video>
   </div>
-  <p>
-    <el-button @click="openMedia">打开</el-button>
+  <p class="btns">
+    <CustomButton size="mini" type="openCamera" @click="openMedia" />
+    <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
+    <CustomButton size="mini" type="start" @click="startDetect" />
+    <CustomButton size="mini" type="stop" @click="stopDetect" />
+    <CustomButton size="mini" type="changeCamera"  @click="changeCamera" />
+    <!-- <el-button @click="openMedia">打开</el-button>
     <el-button @click="closeMedia">关闭</el-button>
     <el-button @click="startDetect">开始检测</el-button>
     <el-button @click="stopDetect">停止检测</el-button>
-    <el-button @click="changeCamera">切换摄像头</el-button>
+    <el-button @click="changeCamera">切换摄像头</el-button> -->
   </p>
 </template>
 
 
 <script setup>
 import { Pose } from "@mediapipe/pose";
+import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 var video1 = document.querySelector("video");
 var text = document.getElementById("text");
@@ -379,4 +385,10 @@ function getAngle(B, A, C) {
 
 
 <style>
+.btns{
+    padding: 10px;
+}
+.btns .btn+.btn{
+  margin-top: 10px;
+}
 </style>

@@ -4,12 +4,17 @@
       <canvas id="drawCanvas" style="position: absolute"></canvas>
       <video id="video" class="input_video"></video>
     </div>
-    <p>
-      <button @click="openMedia">开启摄像头</button>
+    <p class="btns">
+      <CustomButton size="mini" type="openCamera" @click="openMedia" />
+      <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
+      <CustomButton size="mini" type="start" @click="startDetect" />
+      <CustomButton size="mini" type="stop" @click="stopDetect" />
+      <CustomButton size="mini" type="changeCamera"  @click="changeCamera" />
+      <!-- <button @click="openMedia">开启摄像头</button>
       <button @click="closeMedia">关闭摄像头</button>
       <button @click="startDetect">开始检测</button>
       <button @click="stopDetect">停止检测</button>
-      <button @click="changeCamera">切换摄像头</button>
+      <button @click="changeCamera">切换摄像头</button> -->
       <audio id="audio_num" style="display: none;"></audio>
     </p>
   <div>
@@ -22,6 +27,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { Pose } from "@mediapipe/pose";
+import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx, mediaStreamTrack;
 let flag_videoisOpen, flag_detectisStart;
@@ -539,5 +545,11 @@ function playAudio() {
 <style>
  .input_video{
   width: 100%;
+ }
+ .btns{
+  padding: 10px;
+ }
+ .btns .btn+.btn{
+  margin-top: 10px;
  }
 </style>

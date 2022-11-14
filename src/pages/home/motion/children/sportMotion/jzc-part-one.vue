@@ -12,12 +12,17 @@
       style="visibility: hidden; display: none"
       class="control5"
     ></div>
-    <div>
-      <el-button @click="openMedia">打开</el-button>
+    <div class="btns">
+      <CustomButton size="mini" type="openCamera" @click="openMedia" />
+      <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
+      <CustomButton size="mini" type="start" @click="startDetect" />
+      <CustomButton size="mini" type="stop" @click="stopDetect" />
+      <CustomButton size="mini" type="changeCamera"  @click="changeCamera" />
+      <!-- <el-button @click="openMedia">打开</el-button>
       <el-button @click="closeMedia">关闭</el-button>
       <el-button @click="startDetect">开始检测</el-button>
       <el-button @click="stopDetect">停止检测</el-button>
-      <el-button @click="changeCamera">切换摄像头</el-button>
+      <el-button @click="changeCamera">切换摄像头</el-button> -->
     </div>
   </div>
 </template>
@@ -25,6 +30,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { Pose } from "@mediapipe/pose";
+import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let tipPic = ref(""),
   score = ref(0),
@@ -358,6 +364,12 @@ function getAngle(B, A, C) {
   }
   .input_video {
     width: 100%;
+  }
+  .btns{
+    padding: 10px;
+  }
+  .btns .btn+.btn{
+    margin-top: 10px;
   }
 }
 </style>
