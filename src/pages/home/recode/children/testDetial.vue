@@ -7,7 +7,8 @@
             <div class="title">检测详情</div>
             <div class="placeholder"></div>
         </div>
-        <video style="width:100%;height:208px" :src="videoUrl" controls=""></video>
+        <CustomVideo :src="videoUrl" :height="208" />
+        <!-- <video style="width:100%;height:208px" :src="videoUrl" controls=""></video> -->
         <div class="progressBox" v-if="isShowBtn">
             <van-circle
                 class="circleBox"
@@ -57,6 +58,8 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRoute,useRouter} from 'vue-router'
 import {useStore} from 'vuex'
+import CustomVideo from "@/components/customVideo/CustomVideo.vue";
+
 const store = useStore()
 const router = useRouter()
 const route = useRoute()
@@ -83,11 +86,10 @@ function inspectVideo(){
     store.dispatch({
         type:'SportHistory/inspectVideo',
         data:{
-            fileId:routeVal.value.fileId,
+            fileId:routeVal.value.id,
             sportTypeId:routeVal.value.sportType
         }
     }).then((res) => {
-        console.log(res,"SDK");
         isShowBtn.value = true
         saveFileId.value = res.result.inspectedPath
         effectiveNum.value = res.result.score;
@@ -115,6 +117,7 @@ onMounted(() => {
     // let paramsVal = JSON.parse(route.params.hisContent);
     // videoUrl.value = paramsVal.fileStr;
     routeVal.value = JSON.parse(route.params.hisContent);
+    videoUrl.value = routeVal.value.path;
     let pageFrom = route.params.routeFrom
     if(pageFrom == 'upLoadPage'){
         inspectVideo()

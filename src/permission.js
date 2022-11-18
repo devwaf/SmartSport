@@ -2,9 +2,10 @@ import router from "./route";
 const whiteList = ['/pages/login','/pages/forgetPassword','/pages/register']
 router.beforeEach((to,from,next) => {
     const isToken = localStorage.getItem("token")
+    console.log(isToken)
     if(isToken){
         if(to.path === '/'){
-            next({path:'/pages/login'})
+            next({path:'/pages/home/motion'})
         } else{
             next()
         }

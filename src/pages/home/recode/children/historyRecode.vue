@@ -60,8 +60,12 @@
             </div> -->
             <div class="content"  @click="TestDetial(hisItem)" v-for="(hisItem,hisIndex) in historyVideoList" :key="hisIndex">
                 <!-- <video style="width:90px;height:90px" :src="hisItem.fileStr" controls=""></video> -->
-                <van-image width="90" height="90" :src="hisItem.videoImage" />
+                <div class="content-image">
+                    <van-image width="90" height="90" :src="hisItem.videoImage" />
+                    <SvgIcon class="close-icon" iconName="roundClose" @click.stop="onCloseSport(hisItem)" />
+                </div>
                 <span class="text">{{hisItem.videoName}}</span>
+               
             </div>
         </div>
         <!-- <div>
@@ -88,6 +92,7 @@ import { ref } from "@vue/reactivity";
 import { onMounted } from "@vue/runtime-core";
 import { useStore } from 'vuex'
 import { useRoute,useRouter} from 'vue-router'
+import {Dialog} from "vant"
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
@@ -155,6 +160,25 @@ function getSportHistoryVideo(){
         
     });
 }
+
+// 删除历史运动视频
+const onCloseSport = (item)=>{
+    Dialog.confirm({
+        title:`是否删除`,
+        message:`该文件将永久删除：${item.videoName},是否继续`
+    }).then(()=>{
+        store.dispatch({
+            type:"SportHistory/deleteSportHistory",
+            data:{
+                id:item.id
+            }
+        }).then(()=>{
+            getSportHistoryVideo()
+        })
+    })
+    
+}
+
 function pingfen(){
     effectiveNum.value = !effectiveNum.value
     getSportHistoryVideo()
@@ -269,6 +293,20 @@ function TestDetial(hisItem){
             text-overflow: ellipsis;
             max-width: 90px;
         }
+        .content-image{
+            position: relative;
+            width: 90px;
+            height: 90px;
+            .close-icon{
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                width: 20px;
+                height: 20px;
+                background-color: rgba($color: #ededed, $alpha: .3);
+            }
+        }
+        
     }
 }
 </style>

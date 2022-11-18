@@ -1,5 +1,5 @@
 <template>
-  <div class="btn" :class="type+'--btn ' + size+'--btn' ">
+  <div class="btn" :class="type+'--btn ' + size+'--btn' " @click="onBtnClick">
     <slot>
         <SvgIcon :iconName="typeIcons[type]" />
         <span> {{typeString[type]}} </span>
@@ -10,7 +10,8 @@
 
 <script setup>
 import { ref } from "vue";
-defineProps({
+import {Notify} from 'vant'
+const _porps = defineProps({
   type: {
     type: String,
     default: "openCamera",
@@ -23,7 +24,7 @@ defineProps({
 
 let typeString = {
     openCamera:"开启摄像头",
-    closeCamera:"开启摄像头",
+    closeCamera:"关闭摄像头",
     start:"开始检测",
     stop:"停止检测",
     changeCamera:"切换摄像头"
@@ -35,6 +36,18 @@ let typeIcons = {
     start:"startTest",
     stop:"stopTest",
     changeCamera:"changeCamera"
+}
+const _emits = defineEmits(["click"])
+let notifyMap={
+  openCamera:"开启摄像头",
+  closeCamera:"关闭摄像头",
+  start:"开始检测",
+  stop:"停止检测",
+  changeCamera:"切换摄像头"
+}
+const onBtnClick = ()=>{
+  _emits("click")
+  Notify({type:"primary",message:notifyMap[_porps.type],position:"bottom"})
 }
 
 </script>

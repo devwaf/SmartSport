@@ -28,7 +28,12 @@
             </div>
             <div class="videoBox">
                 <span class="videoTitle">参考视频</span>
-                <van-uploader v-model="videoList" accept="video/*" :after-read="afterRead" />
+                <van-uploader v-model="videoList" accept="video/*" :after-read="afterRead">
+                    <template #preview-cover="file">
+                        <video :src="file.url" style="width:100%;height:100%;background-color: #000;" />
+                        <!-- <div class="preview-cover van-ellipsis">{{row}}</div> -->
+                    </template>
+                </van-uploader>
                 <!-- <van-uploader v-model="videoList" accept="video/*">
                     <van-button icon="plus" size="small" round type="primary">上传视频</van-button>
                 </van-uploader> -->
@@ -78,12 +83,7 @@ let imgList = ref([
         url:''
     }
 ])
-let videoList = ref([
-    {
-        url:'',
-        // name:'等级考试'
-    }
-])
+let videoList = ref([{url:''}])
 let sportName = ref('')
 let rate = ref(4)
 let timeVal = ref(1);

@@ -27,8 +27,12 @@
     <div class="videocontent">
       <div class="content" v-for="(item,index) in videoList" :key="index" @click="showUpload(item)">
             <!-- <video style="width:90px;height:90px" :src="item.path" controls=""></video> -->
-            <van-image width="90" height="90" :src="item.cutImage"></van-image>
-            <span class="text">{{item.name}}</span>
+            <div class="content-image">
+              <van-image width="90" height="90" :src="item.cutImage"></van-image>
+              <span class="text">{{item.name}}</span>
+              <SvgIcon class="close-icon" iconName="roundClose" @click.stop="onCloseSport(item)" />
+            </div>
+            
       </div>
       <van-loading v-show="isShowLoading" style="position: absolute;top:40%;left:calc(50% - 25px) " size="24px" type="spinner" color="#8B64F1" vertical>加载中...</van-loading>
     </div>
@@ -52,7 +56,7 @@
 import {useRouter,useRoute} from "vue-router";
 import PageHead from '../../../../components/pageHead/pageHead.vue';
 import { nextTick, onMounted, reactive, ref } from "vue";
-import { Toast  } from 'vant';
+import { Toast,Dialog  } from 'vant';
 import { useStore } from 'vuex'
 const store = useStore()
 const router = useRouter()
@@ -105,6 +109,25 @@ function getAllSportName(){
 }
 function backPage(){
   history.back();
+}
+
+// 删除历史运动视频
+const onCloseSport = (item)=>{
+  console.log(item)
+    Dialog.confirm({
+        title:`是否删除`,
+        message:`该文件将永久删除：${item.name},是否继续`
+    }).then(()=>{
+        store.dispatch({
+            type:"SportHistory/deleteSportHistoryFile",
+            data:{
+                id:item.id
+            }
+        }).then(()=>{
+          getUploadVideos()
+        })
+    })
+    
 }
 
 //点击检测
@@ -199,12 +222,26 @@ function changeVal(){
       font-size: 14px;
       margin-bottom: 12px;
       .text{
+        display: block;
         text-align: center;
         padding-top: 8px;
         color: #686868;
         width: 90px;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      .content-image{
+        position: relative;
+        width: 90px;
+        height: 90px;
+        .close-icon{
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
+            background-color: rgba($color: #ededed, $alpha: .3);
+        }
       }
     }
   }

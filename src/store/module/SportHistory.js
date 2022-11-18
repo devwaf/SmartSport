@@ -80,7 +80,16 @@ const SportHistory = {
             let req = await request.post(`/api/services/app/FileManagement/SaveToHistory?${qs.stringify(payload.data)}`)
             return req
         },
-        
+        // 删除文件
+        async deleteSportHistoryFile({},payload){
+            let req = await request.delete(`/api/services/app/FileManagement/DeleteFile?${qs.stringify(payload.data)}`)
+            return req
+        },
+        // 删除历史记录
+        async deleteSportHistory({},payload){
+            let req = await request.delete(`/api/services/app/SportHistory/DeletedSportHistory?${qs.stringify(payload.data)}`)
+            return req
+        }
     }
 }
 export default SportHistory

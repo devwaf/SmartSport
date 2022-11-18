@@ -35,6 +35,7 @@
                     <!-- <video style="width:90px;height:90px" :src="hisItem.fileStr" controls=""></video> -->
                     <van-image width="90" height="90" :src="hisItem.videoImage" />
                     <span class="text">{{hisItem.videoName}}</span>
+                    <SvgIcon class="close-icon" iconName="roundClose" @click.stop="onCloseSport(hisItem)" />
                 </div>
             </div>
             <div class="title" @click="MotionData">
@@ -51,6 +52,8 @@ import TabBar from '@/components/tabBar/tabBar.vue'
 import {useStore} from 'vuex'
 import {useRouter} from 'vue-router'
 import { onMounted,ref } from '@vue/runtime-core'
+import {Dialog} from 'vant'
+
 const store = useStore()
 const router = useRouter()
 let historyVideoList = ref([])
@@ -67,7 +70,26 @@ function TestDetial(hisItem) {
     // router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
     router.push({name:'TestDetial',params:{hisContent: JSON.stringify(hisItem)}})
 }
-onMounted(() => {
+
+// 删除历史运动视频
+const onCloseSport = (item)=>{
+    Dialog.confirm({
+        title:`是否删除`,
+        message:`该文件将永久删除：${item.videoName},是否继续`
+    }).then(()=>{
+        store.dispatch({
+            type:"SportHistory/deleteSportHistory",
+            data:{
+                id:item.id
+            }
+        }).then(()=>{
+            getSportVideos()
+        })
+    })
+    
+}
+
+const getSportVideos = ()=>{
     store.dispatch({
         type:'SportHistory/getSportHistoryVideo',
         data:{
@@ -83,6 +105,10 @@ onMounted(() => {
     }).catch((err) => {
         
     });
+} 
+
+onMounted(() => {
+    getSportVideos()
 })
 // import router from '../../../route/index'
 // export default {
@@ -124,6 +150,7 @@ onMounted(() => {
             display: flex;
             margin: 15px 20px;
             .content{
+                position: relative;
                 display: flex;
                 font-size: 14px;
                 flex-direction: column;
@@ -134,6 +161,14 @@ onMounted(() => {
                     overflow: hidden;
                     width: 90px;
                     text-overflow: ellipsis;
+                }
+                .close-icon{
+                    position: absolute;
+                    top: 2px;
+                    right: 2px;
+                    width: 20px;
+                    height: 20px;
+                    background-color: rgba($color: #ededed, $alpha: .3);
                 }
             }
         }

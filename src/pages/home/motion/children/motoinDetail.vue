@@ -10,8 +10,9 @@
         <div class="placeholders" @click="toMotoinEdit">编辑</div>
     </div>
     <div class="data-content">
-        <div class="vidoewhow">
-            <video style="width:100%;" :src="state.videoStr" controls=""></video>
+        <div class="video-show">
+          <CustomVideo :src="state.videoStr" />
+            <!-- <video :src="state.videoStr" controls=""></video> -->
         </div>
         <div class="trainingcontentSty">
             <div class="content" v-for="(item,index) in state.trainingcontent" :key="index">
@@ -31,6 +32,7 @@
 import { onMounted ,reactive } from "@vue/runtime-core";
 import { useRoute,useRouter } from 'vue-router'
 import {useStore} from 'vuex'
+import CustomVideo from "@/components/customVideo/CustomVideo.vue";
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
@@ -112,6 +114,12 @@ onMounted(() => {
   .data-content {
     flex: 1;
     overflow: auto;
+    .video-show{
+      video{
+        width: 100%;
+        height: 275px;
+      }
+    }
     .trainingcontentSty{
         .content{
             border-bottom: 1px dashed  #ccc;
