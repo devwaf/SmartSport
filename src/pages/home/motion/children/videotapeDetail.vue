@@ -18,7 +18,7 @@
         <span>计数：{{tipMap.score}}</span>
       </p>
     </div>
-    <div class="sport_inner_content">
+    <div class="sport_inner_content" :style="{marginBottom:isFull ? '0' : '-27px' }">
       <Fuwocheng v-if="sportTypeName=='俯卧撑'" ref="sportRef" @tip-change="onTipChange" />
       <Jzc v-else-if="sportTypeName=='毽子操'" ref="sportRef" @tip-change="onTipChange" />
       <JzcPartOne v-else-if="sportTypeName=='键子操1'" ref="sportRef" @tip-change="onTipChange" />
@@ -28,7 +28,7 @@
       <LegUp v-else-if="sportTypeName =='高抬腿'" ref="sportRef" @tip-change="onTipChange" />
       <Brupee v-else-if="sportTypeName =='波比跳'" ref="sportRef" @tip-change="onTipChange" />
     </div>
-    <div class="drive-content">
+    <div class="drive-content" :class="isFull ? 'full-drive' : 'not-full-drive' ">
       <CustomButton size="mini" type="openCamera" @click="openMedia" />
       <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
       <CustomButton size="mini" type="start" @click="startDetect" />
@@ -85,7 +85,8 @@ export default {
         tipPic:"0",
         sportTip:"0",
         score:"0"
-      }
+      },
+      isFull:false
     }
   },
   mounted(){
@@ -370,13 +371,68 @@ export default {
     overflow: hidden;
   }
   .drive-content{
-    flex: 1.1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 27px 16px;
-    border-radius: 31px 31px 0 0;
-    background-color: #fff;
+    &.not-full-drive{
+      flex: 1.1;
+      padding: 27px 16px;
+      border-radius: 31px 31px 0 0;
+      background-color: #fff;
+    }
+    &.full-drive{
+      // height: 60px;
+      flex-direction: row;
+      padding: 23px 7px;
+      .btn{
+        justify-content: center;
+        flex-direction: column;
+        padding: 0;
+        font-size: 13px;
+        color: #DCDCDC;
+        background-color: transparent;
+        &.openCamera--btn{
+          :deep(.svg-icon){
+            color: #87fce3;
+            background-color: #36C2A4;
+          }
+        }
+        &.closeCamera--btn{
+          :deep(.svg-icon){
+            color: #DB7FC1;
+            background-color: #FFD5F3;
+          }
+        }
+        &.start--btn{
+          :deep(.svg-icon){
+            color: #53B1D6;
+            background-color: #BEEDFF;
+          }
+        }
+        &.stop--btn{
+          :deep(.svg-icon){
+            color: #9B7EE5;
+            background-color: #DFD2FF;
+          }
+        }
+        &.changeCamera--btn{
+          :deep(.svg-icon){
+            color: #F0A081;
+            background-color: #FFE9E1;
+          }
+        }
+
+        :deep(.svg-icon){
+          width: 48px;
+          height: 48px;
+          padding: 10px;
+          margin-bottom: 10px;
+          margin-right: 0;
+          border-radius: 50%;
+          
+        }
+      }
+    }
     .btn{
       font-size: 16px;
       padding: 12.5px 20px;
