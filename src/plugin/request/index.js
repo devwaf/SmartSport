@@ -35,18 +35,7 @@ request.interceptors.request.use(
 // 响应拦截器
 request.interceptors.response.use(
     response => {
-      if(response.status && response.status == '401'){
-        localStorage.clear();
-        Notify({
-          message: '登录过期，请重新登录！',
-          duration: 20000
-        });
-        // router.push({name:Login})
-      }else{
-          const res = response.data
-          Notify.clear()
-          return res
-      }
+      return logout(response)
     },
     error => {
       Toast.clear()
@@ -56,8 +45,24 @@ request.interceptors.response.use(
           duration: 20000
         });
       }
+      logout(error.response)
       return Promise.reject(error)
     }
   )
+
+const logout = (response)=>{
+  if(response.status && response.status == '401'){
+    localStorage.clear();
+    Notify({
+      message: '登录过期，请重新登录！',
+      duration: 20000
+    });
+    router.push({name:Login})
+  }else{
+      const res = response.data
+      Notify.clear()
+      return res
+  }
+}
 
   export default request;

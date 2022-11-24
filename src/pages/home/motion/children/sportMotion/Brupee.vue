@@ -4,21 +4,21 @@
     <canvas id="drawCanvas" style="position: absolute"></canvas>
     <video id="video" class="input_video"></video>
   </div>
-  <div>
+  <!-- <div>
     <p class="btns">
       <CustomButton size="mini" type="openCamera" @click="openMedia" />
       <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
       <CustomButton size="mini" type="start" @click="startDetect" />
       <CustomButton size="mini" type="stop" @click="stopDetect" />
       <CustomButton size="mini" type="changeCamera"  @click="changeCamera" />
-      <!-- <button @click="openMedia">开启摄像头</button>
+      <button @click="openMedia">开启摄像头</button>
       <button @click="closeMedia">关闭摄像头</button>
       <button @click="startDetect">开始检测</button>
       <button @click="stopDetect">停止检测</button>
-      <button @click="changeCamera">切换摄像头</button> -->
+      <button @click="changeCamera">切换摄像头</button>
       <audio id="audio_num" style="display: none;"></audio>
     </p>
-  </div>
+  </div> -->
 </template>
 
 <script setup>
@@ -117,8 +117,14 @@ onMounted(() => {
   init();
 });
 
+const _emit = defineEmits(["tipChange"])
+// _emit("tipChange",{
+//   tipPic,
+//   sportTip,
+//   score
+// })
 // 回调
-function successFunc(stream) {
+function successFunc(stream,tipCall) {
   mediaStreamTrack = stream;
   // video1 = document.querySelector('video');
   if ("srcObject" in video1) {
@@ -134,7 +140,7 @@ function successFunc(stream) {
   canvas.width = videoWidth;
   canvas.height = videoHeight;
   video1.play();
-  console.log("摄像头已开启");
+  tipCall('摄像头已开启')
   flag_videoisOpen = true;
 }
 
@@ -143,31 +149,31 @@ function errorFunc(err) {
 }
 
 // 正式启动摄像头
-function openMedia() {
+function openMedia(tipCall) {
   if (!flag_videoisOpen)
     navigator.mediaDevices
       .getUserMedia(mediaOpts)
-      .then(successFunc)
-      .catch(errorFunc);
+      .then((stream)=>successFunc(stream,tipCall))
+      .catch(()=>tipCall('调用摄像头出错啦'));
 }
 
 //关闭摄像头，同时停止检测关键点
-function closeMedia() {
+function closeMedia(tipCall) {
   if (flag_videoisOpen) {
     mediaStreamTrack.getVideoTracks().forEach(function (track) {
       track.stop();
     });
-    console.log("摄像头已关闭");
+    tipCall('摄像头已关闭')
     flag_videoisOpen = false;
   } else {
-    alert("摄像头没有开启");
+    tipCall('摄像头没有开启')
   }
 }
 
 // 这个函数用于切换前后摄像头，
-function changeCamera() {
-  closeMedia();
-  stopDetect();
+function changeCamera(tipCall) {
+  closeMedia(tipCall);
+  stopDetect(tipCall);
   switch (mediaOpts.video.facingMode) {
     default:
       mediaOpts.video = {
@@ -186,9 +192,9 @@ function changeCamera() {
       // pose.setOptions.selfieMode = true;
       break;
   }
-  console.log("当前摄像头已被切换为" + mediaOpts.video.facingMode);
-  console.log("自拍模式" + pose.setOptions.selfieMode);
-  openMedia();
+  tipCall('当前摄像头已被切换为'+ mediaOpts.video.facingMode)
+  tipCall('自拍模式'+ pose.setOptions.selfieMode)
+  openMedia(tipCall);
 }
 
 // results就是检测出的人体关键点
@@ -428,25 +434,26 @@ function detectKeypoints() {
 }
 
 // 这个函数用于启动关键点检测
-function startDetect() {
+function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
     window.setInte = setInterval(detectKeypoints, 180);  //检测频率太高则无法运行(HEAP8)，检测频率太低则检测不准，现在检测也不准
     console.log("正在加载模型");
+
     flag_detectisStart = true;
-    console.log("模型加载完成");
+    tipCall('模型加载完成')
   } else {
-    alert("请先开启摄像头");
+    tipCall('请先开启摄像头')
   }
 }
 
 // 这个函数用于停止关键点检测
-function stopDetect() {
+function stopDetect(tipCall) {
   if (flag_detectisStart) {
     clearInterval(window.setInte);
-    console.log("关键点检测已停止");
+    tipCall('关键点检测已停止')
   } else {
-    alert("关键点检测没有开始");
+    tipCall('关键点检测没有开始')
   }
 }
 
@@ -514,6 +521,13 @@ function playAudio() {
     point++;
   }
 }
+defineExpose({
+  openMedia,
+  closeMedia,
+  startDetect,
+  stopDetect,
+  changeCamera
+})
 </script>
 
 <style>

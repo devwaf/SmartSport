@@ -59,6 +59,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRoute,useRouter} from 'vue-router'
 import {useStore} from 'vuex'
 import CustomVideo from "@/components/customVideo/CustomVideo.vue";
+import { Dialog } from 'vant';
 
 const store = useStore()
 const router = useRouter()
@@ -77,7 +78,25 @@ const text = computed(() =>
     }
 );
 function backPage() {
-    history.back();
+    if(saveFileId.value){
+        Dialog.confirm({
+            title:"是否保存",
+            message:"是否保存检测视频,取消后该检测成功的视频将删除",
+            confirmButtonText:"是",
+            cancelButtonText:"否"
+        }).then(()=>{
+            saveData()
+        }).catch(()=>{
+            store.dispatch({
+                type:"SportHistory/deleteInsepectVideo",
+                data:{
+                    fileId:routeVal.value.id,
+                }
+            })
+        }).finally(()=>history.back())
+        return 
+    }
+    history.back()
     // this.$router.go(-1);
 }
 //视频检测
@@ -120,23 +139,48 @@ onMounted(() => {
     videoUrl.value = routeVal.value.path;
     let pageFrom = route.params.routeFrom
     if(pageFrom == 'upLoadPage'){
-        inspectVideo()
+        if(!routeVal.value.isInspected){
+            inspectVideo()
+        }
     }else{
-        console.log(routeVal.value,"斯柯达");
-        isShowBtn.value = true
+        // if(videoUrl.value.isInspected){
+        //     if(videoUrl.value.isInspected == 1){
+        //         store.dispatch({
+        //             type:'SportHistory/getSportHistoryById',
+        //             data:{
+        //                 id:routeVal.value.id
+        //             }
+        //         }).then((res) => {
+        //             // routeVal.value.fileId = res.result.fileId
+        //             routeVal.value.sportType = res.result.sportType
+        //             videoUrl.value = res.result.fileStr;
+        //             sportTypeName.value = res.result.sportTypeName
+        //             effectiveNum.value = res.result.effectiveNum
+        //             duration.value = res.result.duration
+        //         }).catch((err) => {
+                    
+        //         });
+        //     }
+        //     return
+        // }
+        let type = routeVal.value.isInspected ? "SportHistory/getInsepectVideoById" : "SportHistory/getSportHistoryById"
         store.dispatch({
-            type:'SportHistory/getSportHistoryById',
+            type,
             data:{
                 id:routeVal.value.id
             }
         }).then((res) => {
-            console.log(res,"圣诞节看看");
             // routeVal.value.fileId = res.result.fileId
             routeVal.value.sportType = res.result.sportType
             videoUrl.value = res.result.fileStr;
             sportTypeName.value = res.result.sportTypeName
             effectiveNum.value = res.result.effectiveNum
             duration.value = res.result.duration
+            if(routeVal.value.isInspected){
+                saveFileId.value = res.result.fileStr
+                isShowBtn.value = true
+            }
+            
         }).catch((err) => {
             
         });

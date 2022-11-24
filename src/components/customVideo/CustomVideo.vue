@@ -2,7 +2,7 @@
     <div class="video-container"  :ref="el=>videoContainerRef=el">
         <div :class="[isFull?'container-rotate':'not-full',isPlay?'':'not-play']" :style="{width:width+'px',height:height+'px'}">
             <div class="video-content pos" v-show="isLoad">
-                <div class="video-mark pos"></div>
+                <div class="video-mark pos" id="video-mark"></div>
                 <video class="pos" :ref="el=>videoRef=el" :src="src" @loadeddata="onLoadeddata" @progress="onProcess" @ended="onPlayEnd" @error="onError">
                     <!-- <source :src="src"> -->
                 </video>
@@ -26,7 +26,7 @@
             <div class="arrow-back" v-show="isFull" :style="{bottom:rect.width - 50 + 'px'}">
                 <van-icon name="revoke" @click="onFull" />
             </div>
-            <div class="play-video" v-if="!isError&&!isPlay" :style="{bottom:rect.width / 2 + 'px'}">
+            <div class="play-video" v-if="!isError&&!isPlay" :style="{bottom: (isFull ? rect.width : height) / 2 + 'px'}">
                 <van-icon name="play-circle" @click="onPlay" />
             </div>
         </div>
@@ -75,8 +75,9 @@ const onFull = ()=>{
         videoRef.value.height = rect.value.width
     }else{
         isFull.value = exitFullscreen(videoContainerRef.value)
-        width.value = rect.value.width
-        height.value = 300
+        // width.value = rect.value.width
+        // height.value = 300
+        setVideoLayout()
     }
 }
 const onPlayEnd = ()=>{
@@ -127,7 +128,10 @@ const getWidowRect = ()=>{
     rect.value.height = window.innerHeight
     rect.value.width = window.innerWidth
 
+    setVideoLayout()
+}
 
+const setVideoLayout = ()=>{
     if(_props.width==undefined){
         width.value = rect.value.width
        
@@ -139,8 +143,8 @@ const getWidowRect = ()=>{
     }else{
         height.value = _props.height
     }
-
 }
+
 onMounted(()=>{
     getWidowRect()
 })

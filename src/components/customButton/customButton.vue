@@ -10,7 +10,7 @@
 
 <script setup>
 import { ref } from "vue";
-import {Notify} from 'vant'
+
 const _porps = defineProps({
   type: {
     type: String,
@@ -47,7 +47,7 @@ let notifyMap={
 }
 const onBtnClick = ()=>{
   _emits("click")
-  Notify({type:"primary",message:notifyMap[_porps.type],position:"bottom"})
+  //Notify({type:"primary",message:notifyMap[_porps.type],position:"bottom"})
 }
 
 </script>

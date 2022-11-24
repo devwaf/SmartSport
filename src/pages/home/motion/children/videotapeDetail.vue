@@ -10,18 +10,31 @@
         <div class="title">开始训练</div>
         <div class="placeholders" id="placeholders" @click="stopMediaStream">保存</div>
     </div>
-    <div class="sport_inner_content">
-      <Fuwocheng v-if="sportTypeName=='俯卧撑'" />
-      <Jzc v-else-if="sportTypeName=='毽子操'" />
-      <JzcPartOne v-else-if="sportTypeName=='键子操1'" />
-      <JzcPartTwo v-else-if="sportTypeName=='键子操2'" />
-      <JzcPartThree v-else-if="sportTypeName=='键子操3'" />
-      <Kaihetiao v-else-if="sportTypeName =='开合跳'" />
-      <LegUp v-else-if="sportTypeName =='高抬腿'" />
-      <Brupee v-else-if="sportTypeName =='波比跳'" />
+    <div class="sport-title">
+      <p v-if="sportTypeName =='开合跳'"> 为保证检测准确,请放缓开合跳 的频率最好先摆出大字再抬起或放下手臂 </p>
+      <p v-else>
+        <span>范围提示：{{tipMap.tipPic}}</span>
+        <span>动作提示：{{tipMap.sportTip}}</span>
+        <span>计数：{{tipMap.score}}</span>
+      </p>
     </div>
-
-
+    <div class="sport_inner_content">
+      <Fuwocheng v-if="sportTypeName=='俯卧撑'" ref="sportRef" @tip-change="onTipChange" />
+      <Jzc v-else-if="sportTypeName=='毽子操'" ref="sportRef" @tip-change="onTipChange" />
+      <JzcPartOne v-else-if="sportTypeName=='键子操1'" ref="sportRef" @tip-change="onTipChange" />
+      <JzcPartTwo v-else-if="sportTypeName=='键子操2'" ref="sportRef" @tip-change="onTipChange" />
+      <JzcPartThree v-else-if="sportTypeName=='键子操3'" ref="sportRef" @tip-change="onTipChange" />
+      <Kaihetiao v-else-if="sportTypeName =='开合跳'" ref="sportRef" @tip-change="onTipChange" />
+      <LegUp v-else-if="sportTypeName =='高抬腿'" ref="sportRef" @tip-change="onTipChange" />
+      <Brupee v-else-if="sportTypeName =='波比跳'" ref="sportRef" @tip-change="onTipChange" />
+    </div>
+    <div class="drive-content">
+      <CustomButton size="mini" type="openCamera" @click="openMedia" />
+      <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
+      <CustomButton size="mini" type="start" @click="startDetect" />
+      <CustomButton size="mini" type="stop" @click="stopDetect" />
+      <CustomButton size="mini" type="changeCamera"  @click="changeCamera" />
+    </div>
     <van-overlay :show="show" >
       
       <div class="wrapper">
@@ -36,7 +49,7 @@
 <script>
 import { nextTick, reactive, ref } from "vue";
 import PageHead from "../../../../components/pageHead/pageHead.vue";
-import {Dialog} from 'vant'
+import {Dialog,Notify} from 'vant'
 import Fuwocheng from "./sportMotion/fuwocheng.vue";
 import Jzc from "./sportMotion/jzc.vue";
 import JzcPartOne from "./sportMotion/jzc-part-one.vue";
@@ -45,6 +58,7 @@ import JzcPartThree from "./sportMotion/jzc-part-three.vue";
 import Kaihetiao from "./sportMotion/kaihetiao.vue";
 import LegUp from "./sportMotion/LegUp.vue";
 import Brupee from "./sportMotion/Brupee.vue";
+import CustomButton from '../../../../components/customButton/customButton.vue'
 let chunksUrl = []
 let sportTypeName = ''
 let sportTypeId = ''
@@ -52,7 +66,7 @@ let childView = null
 // import {useStore} from 'vuex'
 // const store = useStore()
 export default {
-  components: { PageHead, Fuwocheng, Jzc, JzcPartOne, JzcPartTwo, JzcPartThree, Kaihetiao, LegUp, Brupee },
+  components: { PageHead, Fuwocheng, Jzc, JzcPartOne, JzcPartTwo, JzcPartThree, Kaihetiao, LegUp, Brupee,CustomButton },
   setup() {
     let show = ref(false)
     return {
@@ -65,7 +79,13 @@ export default {
   data(){
     return {
       sportTypeName:"",
-      sportTypeId:""
+      sportTypeId:"",
+      sportRef:null,
+      tipMap:{
+        tipPic:"0",
+        sportTip:"0",
+        score:"0"
+      }
     }
   },
   mounted(){
@@ -87,6 +107,9 @@ export default {
     // )
   },
   methods:{
+    onTipChange(map){
+      this.tipMap = Object.assign(this.tipMap,map)
+    },
     uploadVideo(){
       console.log(121212,this.videoUrl);
       // let fileVal = new FormData();
@@ -269,6 +292,31 @@ export default {
     //返回上一页面
     backPage() {
       history.back();
+    },
+    tipMessage(message){
+      if(message){
+        Notify({type:"primary",message,position:"top"})
+      }
+    },
+    // 开启摄像头
+    openMedia(){
+      this.$refs["sportRef"].openMedia(this.tipMessage)
+    },
+    // 关闭摄像头
+    closeMedia(){
+      this.$refs["sportRef"].closeMedia(this.tipMessage)
+    },
+    // 开始检测
+    startDetect(){
+      this.$refs["sportRef"].startDetect(this.tipMessage)
+    },
+    // 结束检测
+    stopDetect(){
+      this.$refs["sportRef"].stopDetect(this.tipMessage)
+    },
+    // 反转摄像头
+    changeCamera(){
+      this.$refs["sportRef"].changeCamera(this.tipMessage)
     }
   }
 };
@@ -279,6 +327,7 @@ export default {
   flex-direction: column;
   width: 100%;
   height: 100%;
+  background-color: #707070;
   .headerStyle{
     height: 44px;
     min-height: 44px;
@@ -296,8 +345,42 @@ export default {
       width: 40px;
     }
   }
+  .sport-title{
+    width: 100%;
+    padding: 10px;
+    background-color: rgba(15, 8, 32,0.5);
+    
+    p{
+      display: flex;
+      margin: 0;
+      color: #F5F2FC;
+      font-size: 15px;
+      text-align: center;
+      span{
+        flex:1;
+        text-align: center;
+        color: #F5F2FC;
+        font-size: 15px;
+      }
+    }
+  }
   .sport_inner_content{
     flex: 1;
+    margin-bottom: -27px;
+    overflow: hidden;
+  }
+  .drive-content{
+    flex: 1.1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 27px 16px;
+    border-radius: 31px 31px 0 0;
+    background-color: #fff;
+    .btn{
+      font-size: 16px;
+      padding: 12.5px 20px;
+    }
   }
   .wrapper {
     display: flex;

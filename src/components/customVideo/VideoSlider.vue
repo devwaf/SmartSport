@@ -78,7 +78,7 @@ const onTouchend = (evt)=>{
 }
 const setProcessValue = (dProcess,bool=false)=>{
     let process =_props.modelValue + dProcess 
-    console.log(process)
+    // console.log(process)
     if(process <0)process=0
     if(process>100) process=10
     if(bool)_emit("change",process)
@@ -119,6 +119,7 @@ const onClickProcessAfter =(evt)=>{
         .slider-process-mark{
             background-color: #8b71cc;
             height: 100%;
+            width: 0;
         }
     }
     .slider-button{

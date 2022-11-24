@@ -89,7 +89,28 @@ const SportHistory = {
         async deleteSportHistory({},payload){
             let req = await request.delete(`/api/services/app/SportHistory/DeletedSportHistory?${qs.stringify(payload.data)}`)
             return req
-        }
+        },
+        // 保存视频至临时检测表
+        async saveToInspectVideo({},payload){
+            let req = await request.post(`/api/services/app/FileManagement/SaveToInspectVideo?${qs.stringify(payload.data)}`)
+            return req
+        },
+        // 获取检测视频列表
+        async getInspectVideo({},payload){
+            let req = await request.get(`/api/services/app/FileManagement/GetInspectVideo`)
+            return req
+        },
+         // 删除视频至临时检测表
+         async deleteInsepectVideo({},payload){
+            let req = await request.delete(`/api/services/app/FileManagement/DeleteInsepectVideo?${qs.stringify(payload.data)}`)
+            return req
+        },
+        // 删除视频至临时检测表
+        async getInsepectVideoById({},payload){
+            let req = await request.get(`/api/services/app/FileManagement/GetInsepectVideoById?${qs.stringify(payload.data)}`)
+            return req
+        },
+        
     }
 }
 export default SportHistory
