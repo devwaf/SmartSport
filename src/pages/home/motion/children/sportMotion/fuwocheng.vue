@@ -1,8 +1,8 @@
 <template>
-  <div class="sport-container">
-    <canvas id="drawCanvas" class="output" style="position: absolute;"></canvas>
-    <video id="video" class="input_video"></video>
-
+  <div class="sport-container" style="width:100%;height:100%">
+    <video id="video" class="input_video" ></video>
+    <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
+  </div>
     <!-- <div class="count-content">
       <p id="tips1" class="count-tip">范围提示： {{ tipPic }}</p>
       <p id="tips2" class="count-tip">动作提示： {{ sportTip }}</p>
@@ -23,7 +23,7 @@
     </div> -->
     <audio id="audio_num" style="display: none;"></audio>
     <!-- <div id="controlsElement5" style="visibility: hidden; display: none" class="control5"></div> -->
-  </div>
+  
 </template>
 
 <script setup>
@@ -61,6 +61,12 @@ function init() {
   audio.addEventListener("ended", ()=>{
     playAudio();
   })
+  video1.addEventListener("canplay",function(){
+			canvas.width = videoWidth;
+			canvas.height = videoHeight;
+			video1.width = videoWidth;
+			video1.height = videoHeight;
+		});
   point = 0,
   playList = [];
 
@@ -88,7 +94,7 @@ function init() {
   //摄像头调用配置
   mediaOpts = {
     audio: false,
-    video: true,
+    // video: true,
     video: { facingMode: "environment"}, // 或者 "user"
   };
   // MediaPipe Pose的相关配置
@@ -122,13 +128,11 @@ function successFunc(stream,tipCall) {
     video1.src =
       (window.URL && window.URL.createObjectURL(stream)) || stream;
   }
-  video1.addEventListener('canplay', function(){
-    videoWidth = video1.offsetWidth;
-    videoHeight = videoWidth;   //由于手机的尺寸限定，先设置为宽高一致
-  })
-  canvas.width = videoWidth;
-  canvas.height = videoHeight;
+  // video1.addEventListener('canplay', function(){
+
+  // })    
   video1.play();
+  console.log('video1=', video1);
   flag_videoisOpen = true;
   tipCall("摄像头已开启")
 }
@@ -139,6 +143,16 @@ function errorFunc(err) {
 
 // 正式启动摄像头
 function openMedia(tipCall) {
+  let sport_container = document.getElementsByClassName('sport_inner_content')[0];
+  mediaOpts.video.width = sport_container.offsetWidth;
+  mediaOpts.video.height = sport_container.offsetHeight;
+  videoWidth = mediaOpts.video.width;
+  videoHeight = mediaOpts.video.height;   //由于手机的尺寸限定，先设置为宽高一致
+  // video1.width = videoWidth;
+  // video1.height = videoHeight;
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
+  console.log(mediaOpts)
   if (!flag_videoisOpen)
     navigator.mediaDevices
       .getUserMedia(mediaOpts)
@@ -504,22 +518,26 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-.sport-container {
-  width: 100%;
-  height: 100%;
-
-  .input_video {
-    width: 100%;
-  }
-
-  .input_video {
-    width: 100%;
-  }
-  .btns{
-    // padding: 10px;
-    .btn+.btn{
-      margin-top: 10px;
-    }
-  }
-}
+// .sport-container {
+//   width: 100%;
+//   height: 100%;
+  
+  // .input_video {
+  //   width: 100%;
+  // }
+  // .btns{
+  //   // padding: 10px;
+  //   .btn+.btn{
+  //     margin-top: 10px;
+  //   }
+  // }
+// }
+// .output{
+//   width: 100%;
+//   height: 100%;
+// }
+// .input_video {
+//     width: 100%;
+//     height: 100%;
+// }
 </style>
