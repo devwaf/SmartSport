@@ -1,7 +1,10 @@
 <template>
     <div class="my-container">
         <div class="my-main-content">
-            <div class="userInfoBox"></div>
+            <div class="userInfoBox">
+                <img src="../../../assets/my-line-bg.png" alt="" />
+                <img src="../../../assets/my-bg.png" alt="" />
+            </div>
             <div class="head-image">
                 <img src="../../../assets/bdd.png" alt="">
                 <div class="name">{{"用户名"}}</div>
@@ -98,24 +101,23 @@ export default {
             height:198px;
             position:relative;
             overflow: hidden;
-        }
-        .userInfoBox::after {
-            content: '';
-            width:100%;
-            height:198px;
-            position: absolute;
-            left: 0;
-            top:0;
-            border-radius: 0 0 50% 50%;
-            background: #8B64F1;
+            img{
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 100%;
+                z-index: 1;
+            }
         }
         .head-image{
             position: absolute;
             top: 94px;
-            left:calc(50% - 20.5px);
+            left:calc(50% - 31px);
+            z-index: 1;
             img{
-                width: 41px;
-                height: 41px;
+                width: 62px;
+                height: 62px;
                 border-radius: 50%;
             }
             .name{
@@ -124,16 +126,17 @@ export default {
             }
         }
         .contentBox{
-            border-top: 0.5px solid #C5C5C5;
+            // border-top: 0.5px solid #C5C5C5;
             margin-top: 31px;
             .contentInfo{
                 display: flex;
-                border-bottom: 0.5px solid #C5C5C5;
+                // border-bottom: 0.5px solid #C5C5C5;
                 height: 50px;
                 line-height: 50px;
                 align-items: center;
                 // margin: auto 15px;
                 justify-content: space-between;
+                color: #4B5053;
                 .infoLeft{
                     display: flex;
                     align-items: center;
