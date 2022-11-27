@@ -11,11 +11,15 @@
         <CustomButton size="mini" type="stop" @click="stopDetect" />
         <CustomButton size="mini" type="changeCamera"  @click="changeCamera" />
     </div> -->
-    <div class="video-canvas" style="position: relative">
-        <canvas id="drawCanvas" style="position: absolute; z-index: 1"></canvas>
+    <div class="sport-container" style="width:100%;height:100%">
+        <!-- <canvas id="drawCanvas" style="position: absolute; z-index: 1"></canvas>
         <video id="video" class="input_video" style="position: absolute;z-index: -1;
         transform: scale(0.5, 0.8);transform-origin: 0.125rem 0.125rem;" ></video>
         <video id="video_sample" style="position: absolute; z-index: -2"
+            src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video> -->
+        <canvas id="drawCanvas" style="position: absolute;z-index: 5;"></canvas>
+        <video id="video" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5);transform-origin: 0.125rem 0.125rem;"></video>
+        <video id="video_sample" style="position: absolute; z-index: 3"
             src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>
         <!--毽子操第一段视频part1.mp4 -->
     </div>
@@ -25,7 +29,7 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { Pose } from '@mediapipe/pose'
+import { Pose, POSE_LANDMARKS   } from '@mediapipe/pose'
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx;
@@ -34,6 +38,7 @@ let score_l, score_r, flag_status, flag_judge1, flag_direction, flag;
 let flag_count, audio, point, playList, flag_SampleVideoisPlay, flag_startAction;
 // let tipPic = ref(""), score = ref(0), sportTip = ref("");
 let videoWidth, videoHeight;
+let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
 //第一段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4
 //第二段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667992201554.mp4
@@ -78,6 +83,12 @@ function init() {
     audio.addEventListener("ended", () => {
         playAudio();
     })
+    video1.addEventListener("canplay",function(){
+			canvas.width = videoWidth;
+			canvas.height = videoHeight;
+			video1.width = videoWidth;
+			video1.height = videoHeight;
+	});
     point = 0,
     playList = [];
 
@@ -106,7 +117,6 @@ function init() {
     //摄像头调用配置
     mediaOpts = {
         audio: false,
-        video: true,
         video: { facingMode: 'environment'}, // 或者 "user"
     }
     // MediaPipe Pose的相关配置 
@@ -127,35 +137,42 @@ onMounted(() => {
     init();
 });
 
+const _emit = defineEmits(["tipChange"])
+
+// 回调
 // 回调
 function successFunc(stream,tipCall) {
-    mediaStreamTrack = stream;
-    // video1 = document.querySelector('video');
-    if ("srcObject" in video1) {
-        video1.srcObject = stream;
-    } else {
-        video1.src = window.URL && window.URL.createObjectURL(stream) || stream;
-    }
-    video1.addEventListener('canplay', function () {
-        videoWidth = video1.offsetWidth;
-        videoHeight = videoWidth;
-    })
-    canvas.width = videoWidth;
-    canvas.height = videoHeight;
-    video1.play();
-    tipCall('摄像头已开启')
-    flag_videoisOpen = true;
+  mediaStreamTrack = stream;
+  // video1 = document.querySelector('video');
+  if ("srcObject" in video1) {
+    video1.srcObject = stream;
+  } else {
+    video1.src =
+      (window.URL && window.URL.createObjectURL(stream)) || stream;
+  }
+  video1.play();
+  flag_videoisOpen = true;
+  tipCall("摄像头已开启")
 }
+
 function errorFunc(err) {
     alert(err.name);
 }
 
 // 正式启动摄像头
 function openMedia(tipCall) {
-    if (!flag_videoisOpen)
-        navigator.mediaDevices.getUserMedia(mediaOpts)
-        .then((stream)=>successFunc(stream,tipCall))
-        .catch(()=>tipCall('调用摄像头出错啦'));
+  let sport_container = document.getElementsByClassName('sport_inner_content')[0];
+  mediaOpts.video.width = sport_container.offsetWidth;
+  mediaOpts.video.height = sport_container.offsetHeight;
+  videoWidth = mediaOpts.video.width;
+  videoHeight = mediaOpts.video.height;   //由于手机的尺寸限定，先设置为宽高一致
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
+  if (!flag_videoisOpen)
+    navigator.mediaDevices
+      .getUserMedia(mediaOpts)
+      .then((stream)=>successFunc(stream,tipCall))
+      .catch(()=>tipCall('!调用摄像头出错啦'));
 }
 
 //关闭摄像头，同时停止检测关键点
@@ -202,21 +219,23 @@ function changeCamera(tipCall) {
 
 // 这个函数用于播放视频
 function playSampleVideo() {
-    var sampleVideo = document.getElementById("video_sample");
-    sampleVideo.width = document.documentElement.clientWidth;
+    let sampleVideo = document.getElementById("video_sample");
+    sampleVideo.width = videoWidth;
+    sampleVideo.height = videoHeight;
+    sampleVideo.setAttribute('style', 'object-fill:cover;')
     sampleVideo.play();
 }
 
 // 这个函数用于停止播放视频
 function stopSampleVideo() {
-    var sampleVideo = document.getElementById("video_sample");
+    let sampleVideo = document.getElementById("video_sample");
     flag_SampleVideoisPlay = false;
     sampleVideo.pause();
 }
 // 这个函数用于切换视频
 function changeVideo(index) {
     stopSampleVideo();
-    var sampleVideo = document.getElementById("video_sample");
+    let sampleVideo = document.getElementById("video_sample");
     sampleVideo.src = "http://101.133.234.110:9020\\Files\\练习视频\\" + videoNameList[index] + ".mp4";
     playSampleVideo();
 }
@@ -234,14 +253,18 @@ function printResults(results) {
     switch (manInFrame(results)) {
         default:
             writeText("画面中没有人");
+            tipPic = "画面中没有人";
             break;
         case -1:
             writeText("画面中没有人");
+            tipPic = "画面中没有人";
             break;
         case 0:
             writeText("人没有完整出现在画面中");
+            tipPic = "人没有完整出现在画面中";
             break;
         case 1:
+            tipPic = "画面中人物正常";
             switch (flag_status) {
                 case 1:
                     if (detectAction1(results)) {
@@ -270,6 +293,8 @@ function printResults(results) {
                     break;
                 case 0:
                     writeText("运动完成")
+                    tipPic = "运动完成";
+                    sportTip = '运动完成';
                     stopSampleVideo();
                     break;
             }
@@ -291,9 +316,10 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
         // 上一个完成的是左手摸右脚
         if (getDistance(point2[0], point2[1]) < minDist) {
             if (getAngle(point1[1], point1[2], point1[3]) < minAngle) {
-                console.log('请注意左腿');
+                sportTip = "请注意左腿";
             }
             else {
+                sportTip = "第一阶段两边完成" + numGoal[0] +"个";
                 score_l++;
                 if(playRules(score_l)){
                     playByInput(score_l);
@@ -308,9 +334,10 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
         // 上一个完成的是右手摸左脚
         if (getDistance(point1[0], point1[1]) < minDist) {
             if (getAngle(point2[1], point2[2], point2[3]) < minAngle) {
-                console.log('请注意右腿');
+                sportTip = "请注意右腿";
             }
             else {
+                sportTip = "第一阶段两边完成" + numGoal[0] +"个";
                 score_r++;
                 if(playRules(score_r)){
                     playByInput(score_r);
@@ -323,6 +350,7 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
     }
     else {
         //初始状态
+        sportTip = "第一阶段两边完成" + numGoal[0] +"个";
         if (getDistance(point2[0], point2[1]) < minDist) {
             score_l++;
             if(playRules(score_l)){
@@ -340,49 +368,56 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
         else {
         }
     }
+    score = '左:' + score_l + ';\n右:' + score_r;
+    _emit("tipChange",{
+    tipPic,
+    sportTip,
+    score
+    })      
     return score_l >= num && score_r >= num;
 }
 
 // 当人体全部处于画面中时，调用这个函数开始判断动作2
 function detectAction2(results, num = 10) {
+    sportTip = "第二阶段两边完成" + numGoal[1] +"个";
     // 手部用中指代替
-    Point_right_hand = {
+    var Point_right_hand = {
         x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_INDEX].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_INDEX].y * videoHeight
     };
     // 腰部
-    Point_right_hip = {
+    var Point_right_hip = {
         x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_HIP].y * videoHeight
     };
     // 膝盖
-    Point_right_knee = {
+    var Point_right_knee = {
         x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_KNEE].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_KNEE].y * videoHeight
     };
     // 脚踝
-    Point_right_ankle = {
+    var Point_right_ankle = {
         x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_ANKLE].y * videoHeight
     };
-    Point_left_hand = {
+    var Point_left_hand = {
         x: results.poseLandmarks[POSE_LANDMARKS.LEFT_INDEX].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.LEFT_INDEX].y * videoHeight
     };
-    Point_left_hip = {
+    var Point_left_hip = {
         x: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].y * videoHeight
     };
-    Point_left_knee = {
+    var Point_left_knee = {
         x: results.poseLandmarks[POSE_LANDMARKS.LEFT_KNEE].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.LEFT_KNEE].y * videoHeight
     };
-    Point_left_ankle = {
+    var Point_left_ankle = {
         x: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].x * videoWidth,
         y: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].y * videoHeight
     };
-    PointArray1 = [Point_right_hand, Point_left_knee, Point_left_ankle, Point_right_hip, Point_right_knee, Point_right_ankle];
-    PointArray2 = [Point_left_hand, Point_right_knee, Point_right_ankle, Point_left_hip, Point_left_knee, Point_left_ankle];
+    var PointArray1 = [Point_right_hand, Point_left_knee, Point_left_ankle, Point_right_hip, Point_right_knee, Point_right_ankle];
+    var PointArray2 = [Point_left_hand, Point_right_knee, Point_right_ankle, Point_left_hip, Point_left_knee, Point_left_ankle];
 
     // 不限定第一次的方向，看哪边先完成
     if (flag_judge1) {
@@ -425,6 +460,12 @@ function detectAction2(results, num = 10) {
                 break;
         }
     }
+    score = '左:' + score_l + ';\n右:' + score_r;
+    _emit("tipChange",{
+    tipPic,
+    sportTip,
+    score
+    })      
     return score_l >= num && score_r >= num;
 }
 
@@ -441,11 +482,11 @@ function judgePart2(PointArray, minDist = 120, minAngle = 120) {
 
 // 这个函数用于判断数组中的点是否满足毽子舞Part3的要求
 function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
-    point1 = [{ x: results.poseLandmarks[19].x * videoWidth, y: results.poseLandmarks[19].y * videoHeight },
+    var point1 = [{ x: results.poseLandmarks[19].x * videoWidth, y: results.poseLandmarks[19].y * videoHeight },
     { x: results.poseLandmarks[27].x * videoWidth, y: results.poseLandmarks[27].y * videoHeight },
     { x: results.poseLandmarks[25].x * videoWidth, y: results.poseLandmarks[25].y * videoHeight },
     { x: results.poseLandmarks[23].x * videoWidth, y: results.poseLandmarks[23].y * videoHeight }];
-    point2 = [{ x: results.poseLandmarks[20].x * videoWidth, y: results.poseLandmarks[20].y * videoHeight },
+    var point2 = [{ x: results.poseLandmarks[20].x * videoWidth, y: results.poseLandmarks[20].y * videoHeight },
     { x: results.poseLandmarks[28].x * videoWidth, y: results.poseLandmarks[28].y * videoHeight },
     { x: results.poseLandmarks[26].x * videoWidth, y: results.poseLandmarks[26].y * videoHeight },
     { x: results.poseLandmarks[24].x * videoWidth, y: results.poseLandmarks[24].y * videoHeight }];
@@ -453,9 +494,10 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
         // 上一个完成的是左手摸左脚
         if (getDistance(point2[0], point2[1]) < minDist) {
             if (getAngle(point1[1], point1[2], point1[3]) < minAngle) {
-                console.log('请注意左腿');
+                sportTip = "请注意左腿";
             }
             else {
+                sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_l++;
                 if(playRules(score_l)){
                     playByInput(score_l);
@@ -471,9 +513,10 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
         // 上一个完成的是右手摸右脚
         if (getDistance(point1[0], point1[1]) < minDist) {
             if (getAngle(point2[1], point2[2], point2[3]) < minAngle) {
-                console.log('请注意右腿');
+                sportTip = "请注意右腿";
             }
             else {
+                sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_r++;
                 if(playRules(score_r)){
                     playByInput(score_r);
@@ -489,9 +532,10 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
         //初始状态，确定左右
         if (getDistance(point2[0], point2[1]) < minDist) {
             if (getAngle(point1[1], point1[2], point1[3]) < minAngle) {
-                console.log('请注意左腿');
+                sportTip = "请注意在腿";
             }
             else {
+                sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_l++;
                 if(playRules(score_l)){
                     playByInput(score_l);
@@ -501,9 +545,10 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
         }
         if (getDistance(point1[0], point1[1]) < minDist) {
             if (getAngle(point2[1], point2[2], point2[3]) < minAngle) {
-                console.log('请注意右腿');
+                sportTip = "请注意右腿";
             }
             else {
+                sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_r++;
                 if(playRules(score_r)){
                     playByInput(score_r);
@@ -512,6 +557,12 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
             }
         }
     }
+    score = '左:' + score_l + ';\n右:' + score_r;
+    _emit("tipChange",{
+    tipPic,
+    sportTip,
+    score
+    })      
     console.log(score_l >= num && score_r >= num);
     return score_l >= num && score_r >= num;
 }
@@ -616,7 +667,7 @@ function startDetect(tipCall) {
     // pose.setOptions(setting);
     if (flag_videoisOpen) {
         // 这个定时器需要在此函数外停止
-        window.setInte = setInterval(detectKeypoints, 50000);  //这里原本定的是200，但是设置50000ms一次才能检测否则浏览器就会报OUT OF MEMORY，现在肯定是不符合需求的
+        window.setInte = setInterval(detectKeypoints, 400);  //这里原本定的是200，但是设置50000ms一次才能检测否则浏览器就会报OUT OF MEMORY，现在肯定是不符合需求的
         console.log("正在加载模型");
         flag_detectisStart = true;
         tipCall('模型加载完成')
@@ -707,7 +758,7 @@ defineExpose({
 
 <style>
 .input_video{
-    width: 100%;
+    object-fit: cover;
 }
 .btns{
   padding: 10px;

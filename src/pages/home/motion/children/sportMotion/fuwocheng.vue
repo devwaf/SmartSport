@@ -1,8 +1,10 @@
 <template>
   <div class="sport-container" style="width:100%;height:100%">
-    <video id="video" class="input_video" ></video>
     <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
+    <video id="video" class="input_video" ></video>
+
   </div>
+  <audio id="audio_num" style="display: none;"></audio>
     <!-- <div class="count-content">
       <p id="tips1" class="count-tip">范围提示： {{ tipPic }}</p>
       <p id="tips2" class="count-tip">动作提示： {{ sportTip }}</p>
@@ -21,14 +23,14 @@
       <button @click="stopDetect">停止检测</button>
       <button @click="changeCamera">切换摄像头</button>
     </div> -->
-    <audio id="audio_num" style="display: none;"></audio>
+    
     <!-- <div id="controlsElement5" style="visibility: hidden; display: none" class="control5"></div> -->
   
 </template>
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { Pose } from "@mediapipe/pose";
+import { Pose,  POSE_LANDMARKS} from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx;
@@ -36,7 +38,7 @@ let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts;
 let flag_count, audio, point, playList;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
 let videoWidth, videoHeight;
-// console.log(window.Pose)
+
 const pose = new Pose({
     locateFile: (file) => {
       return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
@@ -113,11 +115,6 @@ onMounted(() => {
 });
 
 const _emit = defineEmits(["tipChange"])
-// _emit("tipChange",{
-//   tipPic,
-//   sportTip,
-//   score
-// })
 // 回调
 function successFunc(stream,tipCall) {
   mediaStreamTrack = stream;
@@ -128,11 +125,7 @@ function successFunc(stream,tipCall) {
     video1.src =
       (window.URL && window.URL.createObjectURL(stream)) || stream;
   }
-  // video1.addEventListener('canplay', function(){
-
-  // })    
   video1.play();
-  console.log('video1=', video1);
   flag_videoisOpen = true;
   tipCall("摄像头已开启")
 }
@@ -148,11 +141,8 @@ function openMedia(tipCall) {
   mediaOpts.video.height = sport_container.offsetHeight;
   videoWidth = mediaOpts.video.width;
   videoHeight = mediaOpts.video.height;   //由于手机的尺寸限定，先设置为宽高一致
-  // video1.width = videoWidth;
-  // video1.height = videoHeight;
   canvas.width = videoWidth;
   canvas.height = videoHeight;
-  console.log(mediaOpts)
   if (!flag_videoisOpen)
     navigator.mediaDevices
       .getUserMedia(mediaOpts)
@@ -198,6 +188,36 @@ function changeCamera(tipCall) {
   tipCall("当前摄像头已被切换为" + mediaOpts.video.facingMode)
   tipCall("自拍模式" + pose.setOptions.selfieMode)
   openMedia(tipCall);
+}
+// 这个函数用于对当前画面进行人体关键点检测
+function detectKeypoints() {
+  // 重置宽或高可以清空画布
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
+  pose.send({ image: video1 });
+}
+
+// 这个函数用于启动关键点检测
+function startDetect(tipCall) {
+  if (flag_videoisOpen) {
+    // 这个定时器需要在此函数外停止
+    window.setInte = setInterval(detectKeypoints, 200);
+    console.log("正在加载模型");
+    flag_detectisStart = true;
+    tipCall('模型加载完成')
+  } else {
+    tipCall("请先开启摄像头")
+  }
+}
+
+// 这个函数用于停止关键点检测
+function stopDetect(tipCall) {
+  if (flag_detectisStart) {
+    clearInterval(window.setInte);
+    tipCall('关键点检测已停止')
+  } else {
+    tipCall('关键点检测没有开始')
+  }
 }
 
 // results就是检测出的人体关键点
@@ -278,24 +298,8 @@ function detectAction(results) {
     var angle1 = getAngle(Point_shoulder, Point_hip, Point_ankle);
     //console.log('angle3=',angle3)
     if (angle1 < 160) {
-      drawLine(
-        ctx,
-        Point_shoulder.X,
-        Point_shoulder.Y,
-        Point_hip.X,
-        Point_hip.Y,
-        "#BF3F3F",
-        5
-      );
-      drawLine(
-        ctx,
-        Point_ankle.X,
-        Point_ankle.Y,
-        Point_hip.X,
-        Point_hip.Y,
-        "#BF3F3F",
-        5
-      );
+      drawLine(ctx,Point_shoulder.X,Point_shoulder.Y,Point_hip.X,Point_hip.Y,"#BF3F3F",5);
+      drawLine(ctx,Point_ankle.X,Point_ankle.Y,Point_hip.X,Point_hip.Y,"#BF3F3F",5);
       if (
         Math.abs(Point_shoulder.Y - Point_hip.Y) >
         Math.abs(Point_ankle.Y - Point_hip.Y)
@@ -337,9 +341,14 @@ function detectAction(results) {
   } else {
     tipPic = "人物在画面范围外";
   }
-  document.getElementById("tips1").innerHTML = "范围提示：" + tipPic;
-  document.getElementById("tips2").innerHTML = "动作提示：" + sportTip;
-  document.getElementById("num").innerHTML = "计数：" + score;
+  _emit("tipChange",{
+    tipPic,
+    sportTip,
+    score
+  })           
+  // document.getElementById("tips1").innerHTML = "范围提示：" + tipPic;
+  // document.getElementById("tips2").innerHTML = "动作提示：" + sportTip;
+  // document.getElementById("num").innerHTML = "计数：" + score;
 }
 
 
@@ -397,36 +406,7 @@ function writeText(
   ctx.fillText(text, position[0], position[1]);
 }
 
-// 这个函数用于对当前画面进行人体关键点检测
-function detectKeypoints() {
-  // 重置宽或高可以清空画布
-  canvas.width = videoWidth;
-  canvas.height = videoHeight;
-  pose.send({ image: video1 });
-}
 
-// 这个函数用于启动关键点检测
-function startDetect(tipCall) {
-  if (flag_videoisOpen) {
-    // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 200);
-    console.log("正在加载模型");
-    flag_detectisStart = true;
-    tipCall('模型加载完成')
-  } else {
-    tipCall("请先开启摄像头")
-  }
-}
-
-// 这个函数用于停止关键点检测
-function stopDetect(tipCall) {
-  if (flag_detectisStart) {
-    clearInterval(window.setInte);
-    tipCall('关键点检测已停止')
-  } else {
-    tipCall('关键点检测没有开始')
-  }
-}
 
 function clearFinishedTimes() {
   leftFinishedTimes = 0;
@@ -502,7 +482,7 @@ function playAudio() {
   while (1) {
     if (point === playList.length) break;
     // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
-    audio.src = `./public/static/audioFile/${playList[point]}.mp3`;
+    audio.src = `/public/static/audioFile/${playList[point]}.mp3`;
     console.log(audio.src);
     audio.play();
     point++;
@@ -518,26 +498,9 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-// .sport-container {
-//   width: 100%;
-//   height: 100%;
-  
-  // .input_video {
-  //   width: 100%;
-  // }
-  // .btns{
-  //   // padding: 10px;
-  //   .btn+.btn{
-  //     margin-top: 10px;
-  //   }
-  // }
-// }
-// .output{
-//   width: 100%;
-//   height: 100%;
-// }
-// .input_video {
-//     width: 100%;
-//     height: 100%;
-// }
+.input_video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 </style>

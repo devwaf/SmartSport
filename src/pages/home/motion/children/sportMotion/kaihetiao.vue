@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="video-canvas" style="position: relative">
+    <div class="sport-container" style="width:100%;height:100%">
       <canvas id="drawCanvas" style="position: absolute"></canvas>
       <video id="video" class="input_video"></video>
     </div>
@@ -26,13 +26,14 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { Pose } from "@mediapipe/pose";
+import { Pose , POSE_LANDMARKS  } from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx, mediaStreamTrack;
 let flag_videoisOpen, flag_detectisStart;
-let score, flag_1, audio, point, playList, mediaOpts;
+let flag_1, audio, point, playList, mediaOpts;
 let videoWidth, videoHeight;
+let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
 
 const pose = new Pose({
@@ -59,6 +60,12 @@ function init() {
   audio.addEventListener("ended", ()=>{
     playAudio();
   })
+  video1.addEventListener("canplay",function(){
+			canvas.width = videoWidth;
+			canvas.height = videoHeight;
+			video1.width = videoWidth;
+			video1.height = videoHeight;
+		});
   point = 0,
   playList = [];
 
@@ -105,7 +112,7 @@ function init() {
 onMounted(() => {
   init();
 });
-
+const _emit = defineEmits(["tipChange"])
 
 // 回调
 function successFunc(stream,tipCall) {
@@ -117,15 +124,9 @@ function successFunc(stream,tipCall) {
     video1.src =
       (window.URL && window.URL.createObjectURL(stream)) || stream;
   }
-  video1.addEventListener('canplay', function(){
-    videoWidth = video1.offsetWidth;
-    videoHeight = videoWidth;
-  })
-  canvas.width = videoWidth;
-  canvas.height = videoHeight;
   video1.play();
-  tipCall('摄像头已开启')
   flag_videoisOpen = true;
+  tipCall("摄像头已开启")
 }
 
 function errorFunc(err) {
@@ -134,6 +135,13 @@ function errorFunc(err) {
 
 // 正式启动摄像头
 function openMedia(tipCall) {
+  let sport_container = document.getElementsByClassName('sport_inner_content')[0];
+  mediaOpts.video.width = sport_container.offsetWidth;
+  mediaOpts.video.height = sport_container.offsetHeight;
+  videoWidth = mediaOpts.video.width;
+  videoHeight = mediaOpts.video.height;   //由于手机的尺寸限定，先设置为宽高一致
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
   if (!flag_videoisOpen)
     navigator.mediaDevices
       .getUserMedia(mediaOpts)
@@ -209,6 +217,7 @@ function detectAction(results) {
     ctx.font = "20px Arial"; //设置字号和字体
     ctx.fillStyle = "#FF0000"; //设置字体颜色
     ctx.fillText("无法检测，请将全身置入相机画面！", 400, 20);
+    tipPic = "无法检测，请将全身置入相机画面";
   } else {
     for (i = 0; i < 33; i++) {
       if (
@@ -219,6 +228,7 @@ function detectAction(results) {
         ctx.font = "20px Arial"; //设置字号和字体
         ctx.fillStyle = "#FF0000"; //设置字体颜色
         ctx.fillText("无法检测，请将全身置入相机画面！", 400, 20);
+        tipPic = "无法检测，请将全身置入相机画面";
         break;
       }
     }
@@ -372,6 +382,11 @@ function detectAction(results) {
   ctx.font = "24px Arial"; //设置字号和字体
   ctx.fillStyle = "#FFFFFF"; //设置字体颜色
   ctx.fillText("计数:" + score, 20, 40);
+  _emit("tipChange",{
+    tipPic,
+    sportTip,
+    score
+  }) 
 }
 
 // 这个函数用于画线段
@@ -436,7 +451,7 @@ function detectKeypoints() {
 function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 180);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
+    window.setInte = setInterval(detectKeypoints, 150);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
     console.log("正在加载模型");
     flag_detectisStart = true;
     tipCall('模型加载完成')
@@ -552,6 +567,8 @@ defineExpose({
 <style>
  .input_video{
   width: 100%;
+  height: 100%;
+  object-fit: cover;
  }
  .btns{
   padding: 10px;

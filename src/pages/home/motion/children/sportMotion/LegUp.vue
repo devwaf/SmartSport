@@ -1,10 +1,11 @@
 <template>
   <div>
     <!--  -->
-    <div class="video-canvas" style="position: relative">
-      <canvas id="drawCanvas" style="position: absolute"></canvas>
-      <video id="video" class="input_video"></video>
-    </div>
+    <div class="sport-container" style="width:100%;height:100%">
+      <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
+      <video id="video" class="input_video" ></video>
+  </div>
+  <audio id="audio_num" style="display: none;"></audio>
     <!-- <p class="btns">
       <CustomButton size="mini" type="openCamera" @click="openMedia" />
       <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
@@ -18,14 +19,13 @@
       <button @click="stopDetect">停止检测</button>
       <button @click="changeCamera">切换摄像头</button>
     </p> -->
-    <audio id="audio_num" src=""></audio>
   </div>
 
 </template>
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { Pose } from "@mediapipe/pose";
+import { Pose, POSE_LANDMARKS  } from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let left_legLength, right_legLength, leftFinishedTimes, rightFinishedTimes;
@@ -37,6 +37,7 @@ let video1, text, canvas, ctx;
 let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts;
 let flag_count, audio, point, playList;
 let videoWidth, videoHeight;
+let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
 
 const pose = new Pose({
@@ -76,6 +77,13 @@ function init() {
     playAudio();
   })
 
+  video1.addEventListener("canplay",function(){
+			canvas.width = videoWidth;
+			canvas.height = videoHeight;
+			video1.width = videoWidth;
+			video1.height = videoHeight;
+		});
+
   // 一堆兼容代码
   window.URL = window.URL || window.webkitURL || window.mozURL || window.msURL;
   if (navigator.mediaDevices === undefined) {
@@ -101,7 +109,6 @@ function init() {
   //摄像头调用配置
   mediaOpts = {
     audio: false,
-    video: true,
     video: { facingMode: "environment"}, // 或者 "user"
   };
 
@@ -119,6 +126,7 @@ function init() {
 onMounted(() => {
   init();
 });
+const _emit = defineEmits(["tipChange"])
 
 // var allow_count = false;
 
@@ -129,23 +137,27 @@ function successFunc(stream,tipCall) {
   if ("srcObject" in video1) {
     video1.srcObject = stream;
   } else {
-    video1.src = (window.URL && window.URL.createObjectURL(stream)) || stream;
+    video1.src =
+      (window.URL && window.URL.createObjectURL(stream)) || stream;
   }
-  video1.addEventListener('canplay', function(){
-    videoWidth = video1.offsetWidth;
-    videoHeight = videoWidth;
-  })
   video1.play();
-  tipCall('摄像头已开启')
   flag_videoisOpen = true;
+  tipCall("摄像头已开启")
 }
 
 function errorFunc(err) {
-  alert(err.name);
+  alert('调用摄像头出错啦!',err.name);
 }
 
 // 正式启动摄像头
 function openMedia(tipCall) {
+  let sport_container = document.getElementsByClassName('sport_inner_content')[0];
+  mediaOpts.video.width = sport_container.offsetWidth;
+  mediaOpts.video.height = sport_container.offsetHeight;
+  videoWidth = mediaOpts.video.width;
+  videoHeight = mediaOpts.video.height;   //由于手机的尺寸限定，先设置为宽高一致
+  canvas.width = videoWidth;
+  canvas.height = videoHeight;
   if (!flag_videoisOpen)
     navigator.mediaDevices
       .getUserMedia(mediaOpts)
@@ -216,7 +228,9 @@ function detectAction(results) {
     ctx.font = "20px Arial"; //设置字号和字体
     ctx.fillStyle = "#FF0000"; //设置字体颜色
     ctx.fillText("无法检测，请将全身置入相机画面！", 40, 20);
+    tipPic = "无法检测，请将全身置入相机画面";
   } else {
+    tipPic = "人物在画面范围内";
     detectAnswer = detectLegup(
       left_prev_knee,
       results.poseLandmarks[25].y * videoHeight,
@@ -231,6 +245,7 @@ function detectAction(results) {
     if (detectAnswer.finished == true) {
       left_finished = true;
       left_warn_times = warn_fps;
+      sportTip='';
     } else if (
       left_up == true &&
       detectAnswer.finished == null &&
@@ -268,6 +283,7 @@ function detectAction(results) {
       ctx.font = "20px Arial"; //设置字号和字体
       ctx.fillStyle = "#AAEE4B"; //设置字体颜色
       ctx.fillText("请抬高左腿", 20, 120);
+      sportTip = "请抬高左腿";
       drawLine(
         ctx,
         0,
@@ -294,6 +310,7 @@ function detectAction(results) {
     if (detectAnswer.finished == true) {
       right_finished = true;
       right_warn_times = warn_fps;
+      sportTip='';
     } else if (
       right_up == true &&
       detectAnswer.finished == null &&
@@ -330,6 +347,7 @@ function detectAction(results) {
       ctx.font = "20px Arial"; //设置字号和字体
       ctx.fillStyle = "#558EF0"; //设置字体颜色
       ctx.fillText("请抬高右腿", 20, 160);
+      sportTip = "请抬高右腿";
       drawLine(
         ctx,
         0,
@@ -346,6 +364,12 @@ function detectAction(results) {
     ctx.fillText("左腿完成的次数:" + leftFinishedTimes, 20, 40); //添加文字
     ctx.fillText("右腿完成的次数:" + rightFinishedTimes, 20, 80); //添加文字
   }
+  score = '左:' + leftFinishedTimes + ';\n右:' + rightFinishedTimes;
+  _emit("tipChange",{
+    tipPic,
+    sportTip,
+    score
+  }) 
 }
 
 // 这个函数用于画线段
@@ -421,7 +445,7 @@ function detectKeypoints() {
 function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 200);
+    window.setInte = setInterval(detectKeypoints, 180);
     console.log("正在加载模型");
     flag_detectisStart = true;
     tipCall('模型加载完成')
@@ -583,9 +607,11 @@ defineExpose({
 </script>
 
 <style>
- .input_video{
-  width: 100%;
- }
+  .input_video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
  .btns{
   padding: 10px;
  }
