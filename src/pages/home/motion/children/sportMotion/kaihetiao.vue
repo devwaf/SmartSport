@@ -25,7 +25,7 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { Pose , POSE_LANDMARKS  } from "@mediapipe/pose";
+// import { Pose , POSE_LANDMARKS  } from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx, mediaStreamTrack;

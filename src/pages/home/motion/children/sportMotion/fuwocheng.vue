@@ -30,7 +30,7 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { Pose,  POSE_LANDMARKS} from "@mediapipe/pose";
+//import { Pose,  POSE_LANDMARKS} from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx;
@@ -347,7 +347,7 @@ function detectAction(results) {
     tipPic,
     sportTip,
     score
-  })           
+  })
   // document.getElementById("tips1").innerHTML = "范围提示：" + tipPic;
   // document.getElementById("tips2").innerHTML = "动作提示：" + sportTip;
   // document.getElementById("num").innerHTML = "计数：" + score;
