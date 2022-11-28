@@ -1,9 +1,10 @@
 <template>
-  <div>
-    <div class="sport-container" style="width:100%;height:100%">
-      <canvas id="drawCanvas" style="position: absolute"></canvas>
-      <video id="video" class="input_video"></video>
-    </div>
+  <div class="sport-container" style="width:100%;height:100%">
+    <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
+    <video id="video" class="input_video" ></video>
+
+  </div>
+  <audio id="audio_num" style="display: none;"></audio>
     <!-- <p class="btns">
       <CustomButton size="mini" type="openCamera" @click="openMedia" />
       <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
@@ -16,11 +17,9 @@
       <button @click="stopDetect">停止检测</button>
       <button @click="changeCamera">切换摄像头</button>
     </p> -->
-    <audio id="audio_num" style="display: none;"></audio>
   <div>
     <p>为保证检测准确，请放缓开合跳的频率</p>
     <p>最好先摆出大字再抬起或放下手臂</p>
-  </div>
   </div>
 </template>
 
@@ -177,10 +176,12 @@ function changeCamera(tipCall) {
       mediaOpts.video = {
         facingMode: "environment",
       };
+      video1.setAttribute('style', 'transform: rotateY(0deg);');
       // pose.setOptions.selfieMode = false;
       break;
     case "environment":
       mediaOpts.video = { facingMode: "user"};
+      video1.setAttribute('style', 'transform:rotateY(180deg);');
       // pose.setOptions.selfieMode = true;
       break;
   }

@@ -178,10 +178,12 @@ function changeCamera(tipCall) {
       mediaOpts.video = {
         facingMode: "environment",
       };
+      video1.setAttribute('style', 'transform: rotateY(0deg)');
       // pose.setOptions.selfieMode = false;
       break;
     case "environment":
       mediaOpts.video = { facingMode: "user"};
+      video1.setAttribute('style', 'transform: rotateY(180deg);');
       // pose.setOptions.selfieMode = true;
       break;
   }
@@ -503,4 +505,10 @@ defineExpose({
     height: 100%;
     object-fit: cover;
 }
+.btns{
+  padding: 10px;
+ }
+ .btns .btn+.btn{
+  margin-top: 10px;
+ }
 </style>

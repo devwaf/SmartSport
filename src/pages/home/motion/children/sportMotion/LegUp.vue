@@ -1,9 +1,9 @@
 <template>
-  <div>
     <!--  -->
     <div class="sport-container" style="width:100%;height:100%">
-      <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
-      <video id="video" class="input_video" ></video>
+    <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
+    <video id="video" class="input_video" ></video>
+
   </div>
   <audio id="audio_num" style="display: none;"></audio>
     <!-- <p class="btns">
@@ -19,7 +19,6 @@
       <button @click="stopDetect">停止检测</button>
       <button @click="changeCamera">切换摄像头</button>
     </p> -->
-  </div>
 
 </template>
 
@@ -189,10 +188,12 @@ function changeCamera(tipCall) {
       break;
     case "user":
       mediaOpts.video = { facingMode: "environment"};
+      video1.setAttribute('style', 'transform: rotateY(0deg);');
       // pose.setOptions.selfieMode = false;
       break;
     case "environment":
       mediaOpts.video = { facingMode: "user"};
+      video1.setAttribute('style', 'transform:rotateY(180deg);');
       // pose.setOptions.selfieMode = true;
       break;
   }
@@ -606,7 +607,7 @@ defineExpose({
 })
 </script>
 
-<style>
+<style lang="scss" scoped>
   .input_video {
     width: 100%;
     height: 100%;

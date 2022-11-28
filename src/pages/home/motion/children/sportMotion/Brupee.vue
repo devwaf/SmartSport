@@ -199,10 +199,12 @@ function changeCamera(tipCall) {
       mediaOpts.video = {
         facingMode: "environment",
       };
+      video1.setAttribute('style', 'transform: rotateY(0deg);');
       // pose.setOptions.selfieMode = false;
       break;
     case "environment":
       mediaOpts.video = { facingMode: "user"};
+      video1.setAttribute('style', 'transform:rotateY(180deg);');
       // pose.setOptions.selfieMode = true;
       break;
   }

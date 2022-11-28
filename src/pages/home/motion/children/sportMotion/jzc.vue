@@ -16,10 +16,10 @@
         <video id="video" class="input_video" style="position: absolute;z-index: -1;
         transform: scale(0.5, 0.8);transform-origin: 0.125rem 0.125rem;" ></video>
         <video id="video_sample" style="position: absolute; z-index: -2"
-            src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video> -->
+            src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>-->
         <canvas id="drawCanvas" style="position: absolute;z-index: 5;"></canvas>
-        <video id="video" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5);transform-origin: 0.125rem 0.125rem;"></video>
-        <video id="video_sample" style="position: absolute; z-index: 3"
+        <video id="video" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5); transform-origin: 0.125rem 0.125rem;"></video>
+        <video id="video_sample" style="position: absolute; z-index: 3;"
             src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>
         <!--毽子操第一段视频part1.mp4 -->
     </div>
@@ -202,18 +202,23 @@ function changeCamera(tipCall) {
             break;
         case 'user':
             mediaOpts.video = { facingMode: 'environment'};
-            video1.setAttribute("style", "position: absolute;z-index: -1;transform: scale(0.5,0.8);transform-origin: .125rem .125rem;")
+            video1.setAttribute("style", "position: absolute;z-index: 4;transform: scale(0.5,0.5);transform-origin: .125rem .125rem;")
             setting.selfieMode = false;
             break;
         case 'environment':
             mediaOpts.video = { facingMode: 'user'};
-            // 对video1的操作：先缩放至原先的0.3倍大小，再沿Y轴旋转180度，最后将横纵坐标平移
-            video1.setAttribute("style", "position: absolute;  z-index: -1; transform: scale(0.5,0.8) rotateY(180deg) translateX(52.5rem) translateY(-93.5rem);")
+            // 对video1的操作：先缩放至原先的0.3倍大小，再沿Y轴旋转180度，最后将横纵坐标平移 translateX(52.5rem) translateY(-93.5rem);
+            video1.setAttribute("style", "position: absolute;  z-index: 4; transform: scale(0.5,0.5) rotateY(180deg); transform-origin: 3.35rem 0.125rem")
             setting.selfieMode = true;
             break;
     }
-    tipCall('当前摄像头已被切换为' + mediaOpts.video.facingMode)
-    tipCall('自拍模式'+ pose.setOptions.selfieMode)
+    if(setting.selfieMode){
+        tipCall('当前摄像头已被切换为自拍模式')
+    }
+    else{
+        tipCall('当前摄像头已被切换为环境模式')
+    }
+    //tipCall('自拍模式'+ pose.setOptions.selfieMode)
     openMedia(tipCall);
 }
 
