@@ -19,15 +19,14 @@
       </p>
     </div>
     <div class="sport_inner_content" :style="{marginBottom:isFull ? '0' : '-27px' }">
-      <iframe id="sport-iframe" class="sport-iframe" ></iframe>
-      <!-- <Fuwocheng v-if="sportTypeName=='俯卧撑'" ref="sportRef" @tip-change="onTipChange" />
+      <Fuwocheng v-if="sportTypeName=='俯卧撑'" ref="sportRef" @tip-change="onTipChange" />
       <Jzc v-else-if="sportTypeName=='毽子操'" ref="sportRef" @tip-change="onTipChange" />
       <JzcPartOne v-else-if="sportTypeName=='键子操1'" ref="sportRef" @tip-change="onTipChange" />
       <JzcPartTwo v-else-if="sportTypeName=='键子操2'" ref="sportRef" @tip-change="onTipChange" />
       <JzcPartThree v-else-if="sportTypeName=='键子操3'" ref="sportRef" @tip-change="onTipChange" />
       <Kaihetiao v-else-if="sportTypeName =='开合跳'" ref="sportRef" @tip-change="onTipChange" />
       <LegUp v-else-if="sportTypeName =='高抬腿'" ref="sportRef" @tip-change="onTipChange" />
-      <Brupee v-else-if="sportTypeName =='波比跳'" ref="sportRef" @tip-change="onTipChange" /> -->
+      <Brupee v-else-if="sportTypeName =='波比跳'" ref="sportRef" @tip-change="onTipChange" />
     </div>
     <div class="drive-content" :class="isFull ? 'full-drive' : 'not-full-drive' ">
       <CustomButton size="mini" type="openCamera" @click="openMedia" />
@@ -87,8 +86,7 @@ export default {
         sportTip:"0",
         score:"0"
       },
-      isFull:false,
-      iframe:null
+      isFull:true
     }
   },
   mounted(){
@@ -96,7 +94,6 @@ export default {
     this.sportTypeId = this.$route.params.sportTypeId
     console.log(this.sportTypeId)
     console.log(this.sportTypeName)
-    this.loadIframeHtml()
     // document.getElementById('placeholders').addEventListener('click',
     //   // this.uploadVideo
     //   function(){
@@ -293,45 +290,6 @@ export default {
       }
       mediaRecorder.start();
     },
-    loadIframeHtml(){
-      let sportMap ={
-        "俯卧撑":"/static/fuwocheng.html",
-        "毽子操":"/static/fuwocheng.html",
-        "开合跳":"/static/kaihetiao.html",
-        "高抬腿":"/static/LegUp.html",
-        "波比跳":"/static/Brupee.html",
-      }
-      //  [
-      //   {
-      //     id:"俯卧撑",
-      //     src:"/static/fuwocheng.html"
-      //   },
-      //   {
-      //     id:"毽子操",
-      //     src:"/static/fuwocheng.html"
-      //   },
-      //   {
-      //     id:"开合跳",
-      //     src:"/static/kaihetiao.html"
-      //   },
-      //   {
-      //     id:"高抬腿",
-      //     src:"/static/LegUp.html"
-      //   },
-      //   {
-      //     id:"波比跳",
-      //     src:"/static/Brupee.html"
-      //   }
-      // ]
-      let src = sportMap[this.sportTypeName]
-      let iframe = document.getElementById("sport-iframe")
-      iframe.src= src
-      iframe.contentWindow.addEventListener("message",()=>{
-        
-      })
-      this.iframe = iframe.contentWindow
-      // iframe
-    },
     //返回上一页面
     backPage() {
       history.back();
@@ -343,29 +301,23 @@ export default {
     },
     // 开启摄像头
     openMedia(){
-      // this.$refs["sportRef"].openMedia(this.tipMessage)
-      this.iframe.postMessage("openMedia","*")
-      console.log("xxx")
+      this.$refs["sportRef"].openMedia(this.tipMessage)
     },
     // 关闭摄像头
     closeMedia(){
-      // this.$refs["sportRef"].closeMedia(this.tipMessage)
-      this.iframe.postMessage("closeMedia","*")
+      this.$refs["sportRef"].closeMedia(this.tipMessage)
     },
     // 开始检测
     startDetect(){
-      // this.$refs["sportRef"].startDetect(this.tipMessage)
-      this.iframe.postMessage("startDetect","*")
+      this.$refs["sportRef"].startDetect(this.tipMessage)
     },
     // 结束检测
     stopDetect(){
-      // this.$refs["sportRef"].stopDetect(this.tipMessage)
-      this.iframe.postMessage("stopDetect","*")
+      this.$refs["sportRef"].stopDetect(this.tipMessage)
     },
     // 反转摄像头
     changeCamera(){
-      // this.$refs["sportRef"].changeCamera(this.tipMessage)
-      this.iframe.postMessage("changeCamera","*")
+      this.$refs["sportRef"].changeCamera(this.tipMessage)
     }
   }
 };
@@ -417,10 +369,6 @@ export default {
     flex: 1;
     margin-bottom: -27px;
     overflow: hidden;
-    .sport-iframe{
-      width: 100%;
-      height: 100%;
-    }
   }
   .drive-content{
     display: flex;
