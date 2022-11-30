@@ -2,7 +2,6 @@
   <div class="sport-container" style="width:100%;height:100%">
     <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
     <video id="video" class="input_video" ></video>
-
   </div>
   <audio id="audio_num" style="display: none;"></audio>
     <!-- <div class="count-content">
@@ -30,7 +29,7 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-//import { Pose,  POSE_LANDMARKS} from "@mediapipe/pose";
+import { Pose,  POSE_LANDMARKS} from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx;
@@ -39,11 +38,7 @@ let flag_count, audio, point, playList;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
 let videoWidth, videoHeight;
 
-const pose = new Pose({
-    locateFile: (file) => {
-      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
-    },
-  });
+var pose;
 function init() {
   video1 = document.querySelector("video"); 
   //video1 = document.getElementById("video5");
@@ -99,6 +94,20 @@ function init() {
     // video: true,
     video: { facingMode: "environment"}, // 或者 "user"
   };
+
+  initPose();
+  pose.onResults(printResults);
+}
+onMounted(() => {
+  init();
+});
+
+async function initPose(){
+  pose = new Pose({
+    locateFile: (file) => {
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
+    },
+  });
   // MediaPipe Pose的相关配置
   pose.setOptions({
     modelComplexity: 1,
@@ -108,11 +117,8 @@ function init() {
     minDetectionConfidence: 0.8,
     minTrackingConfidence: 0.5,
   });
-  pose.onResults(printResults);
+  await pose.initialize();
 }
-onMounted(() => {
-  init();
-});
 
 const _emit = defineEmits(["tipChange"])
 // 回调
@@ -194,9 +200,9 @@ function changeCamera(tipCall) {
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
   // 重置宽或高可以清空画布
+  pose.send({ image: video1 });
   canvas.width = videoWidth;
   canvas.height = videoHeight;
-  pose.send({ image: video1 });
 }
 
 // 这个函数用于启动关键点检测
@@ -252,27 +258,27 @@ function detectAction(results) {
     //分情况使用不同的点 头在画面左边使用左边身体的点 头在画面右边使用右边身体的点
     if (
       results.poseLandmarks[POSE_LANDMARKS.NOSE].x <=
-      results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER]
+      results.poseLandmarks[POSE_LANDMARKS.LEFT_SHOULDER]
     ) {
       var Point_shoulder = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].x * videoWidth,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_SHOULDER].y * videoHeight,
+        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_SHOULDER].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_SHOULDER].y * videoHeight,
       };
       var Point_hip = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].x * videoWidth,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_HIP].y * videoHeight,
+        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].y * videoHeight,
       };
       var Point_ankle = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].x * videoWidth,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ANKLE].y * videoHeight,
+        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].y * videoHeight,
       };
       var Point_elbow = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].x * videoWidth,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_ELBOW].y * videoHeight,
+        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_ELBOW].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_ELBOW].y * videoHeight,
       };
       var Point_wrist = {
-        X: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].x * videoWidth,
-        Y: results.poseLandmarks[POSE_LANDMARKS.LFET_WRIST].y * videoHeight,
+        X: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].x * videoWidth,
+        Y: results.poseLandmarks[POSE_LANDMARKS.LEFT_WRIST].y * videoHeight,
       };
     } else {
       var Point_shoulder = {
@@ -348,9 +354,6 @@ function detectAction(results) {
     sportTip,
     score
   })
-  // document.getElementById("tips1").innerHTML = "范围提示：" + tipPic;
-  // document.getElementById("tips2").innerHTML = "动作提示：" + sportTip;
-  // document.getElementById("num").innerHTML = "计数：" + score;
 }
 
 

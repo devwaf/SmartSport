@@ -29,7 +29,7 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-//import { Pose, POSE_LANDMARKS   } from '@mediapipe/pose'
+import { Pose, POSE_LANDMARKS   } from '@mediapipe/pose'
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx;
@@ -47,11 +47,7 @@ const videoNameList = ["7355608", "1667990968211", "1667992201554", "16679922917
 
 const numGoal = [10, 10, 10];  //定义每个阶段左右两边各完成几个
 
-const pose = new Pose({
-    locateFile: (file) => {
-        return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
-    },
-});
+var pose;
 function init() {
     video1 = document.querySelector('video');
     canvas = document.getElementById('drawCanvas');
@@ -129,7 +125,8 @@ function init() {
         minDetectionConfidence: 0.8,
         minTrackingConfidence: 0.8
     }
-    pose.setOptions(setting);
+    
+    initPose();
     pose.onResults(printResults);
 
 }
@@ -139,7 +136,17 @@ onMounted(() => {
 
 const _emit = defineEmits(["tipChange"])
 
-// 回调
+
+async function initPose(){
+  pose = new Pose({
+    locateFile: (file) => {
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
+    },
+  });
+  pose.setOptions(setting);
+  await pose.initialize();
+}
+
 // 回调
 function successFunc(stream,tipCall) {
   mediaStreamTrack = stream;
@@ -397,8 +404,8 @@ function detectAction2(results, num = 10) {
     };
     // 膝盖
     var Point_right_knee = {
-        x: results.poseLandmarks[POSE_LANDMARKS.RIGHT_KNEE].x * videoWidth,
-        y: results.poseLandmarks[POSE_LANDMARKS.RIGHT_KNEE].y * videoHeight
+        x: results.poseLandmarks[26].x * videoWidth,  // POSE_LANDMARKS.RIGHT_KNEE
+        y: results.poseLandmarks[26].y * videoHeight
     };
     // 脚踝
     var Point_right_ankle = {
@@ -414,8 +421,8 @@ function detectAction2(results, num = 10) {
         y: results.poseLandmarks[POSE_LANDMARKS.LEFT_HIP].y * videoHeight
     };
     var Point_left_knee = {
-        x: results.poseLandmarks[POSE_LANDMARKS.LEFT_KNEE].x * videoWidth,
-        y: results.poseLandmarks[POSE_LANDMARKS.LEFT_KNEE].y * videoHeight
+        x: results.poseLandmarks[25].x * videoWidth,  // POSE_LANDMARKS.LEFT_KNEE
+        y: results.poseLandmarks[25].y * videoHeight
     };
     var Point_left_ankle = {
         x: results.poseLandmarks[POSE_LANDMARKS.LEFT_ANKLE].x * videoWidth,

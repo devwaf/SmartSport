@@ -25,7 +25,7 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-// import { Pose , POSE_LANDMARKS  } from "@mediapipe/pose";
+import { Pose , POSE_LANDMARKS  } from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, text, canvas, ctx, mediaStreamTrack;
@@ -35,11 +35,7 @@ let videoWidth, videoHeight;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
 
-const pose = new Pose({
-  locateFile: (file) => {
-    return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
-  },
-});
+var pose;
 
 function init() {
   video1 = document.querySelector("video");
@@ -97,6 +93,20 @@ function init() {
     video: { facingMode: "environment"}, // 或者 "user"
   };
   
+  initPose();
+  pose.onResults(printResults);
+}
+onMounted(() => {
+  init();
+});
+const _emit = defineEmits(["tipChange"])
+
+async function initPose(){
+  pose = new Pose({
+    locateFile: (file) => {
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
+    },
+  });
   // MediaPipe Pose的相关配置
   pose.setOptions({
     modelComplexity: 1,
@@ -106,12 +116,8 @@ function init() {
     minDetectionConfidence: 0.8,
     minTrackingConfidence: 0.5,
   });
-  pose.onResults(printResults);
+  await pose.initialize();
 }
-onMounted(() => {
-  init();
-});
-const _emit = defineEmits(["tipChange"])
 
 // 回调
 function successFunc(stream,tipCall) {
@@ -452,7 +458,7 @@ function detectKeypoints() {
 function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 150);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
+    window.setInte = setInterval(detectKeypoints, 100);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
     console.log("正在加载模型");
     flag_detectisStart = true;
     tipCall('模型加载完成')

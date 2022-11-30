@@ -24,7 +24,7 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-//import { Pose, POSE_LANDMARKS } from "@mediapipe/pose";
+import { Pose, POSE_LANDMARKS } from "@mediapipe/pose";
 import CustomButton from '../../../../../components/customButton/customButton.vue'
 
 let video1, debug_txt, canvas, ctx;
@@ -35,11 +35,7 @@ let err_pix, min_angle, stand, hands_down;
 let write_times, warn_times, warn_fps, prev_knee, prev_hip, prev_shoulder, now_knee, now_hip, now_shoulder;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
-const pose = new Pose({
-  locateFile: (file) => {
-    return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
-  },
-});
+var pose;
 
 function init() {
   // const options = { mimeType: "video/webm;codecs=vp8,opus" }; 
@@ -115,6 +111,21 @@ function init() {
     video: { facingMode: "environment"}, // 或者 "user"
   };
 
+  initPose();
+  pose.onResults(printResults);
+}
+onMounted(() => {
+  init();
+});
+
+const _emit = defineEmits(["tipChange"])
+
+async function initPose(){
+  pose = new Pose({
+    locateFile: (file) => {
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`; //这个模型还是放到服务器上比较好
+    },
+  });
   // MediaPipe Pose的相关配置
   pose.setOptions({
     modelComplexity: 1,
@@ -124,18 +135,9 @@ function init() {
     minDetectionConfidence: 0.8,
     minTrackingConfidence: 0.5,
   });
-  pose.onResults(printResults);
+  await pose.initialize();
 }
-onMounted(() => {
-  init();
-});
 
-const _emit = defineEmits(["tipChange"])
-// _emit("tipChange",{
-//   tipPic,
-//   sportTip,
-//   score
-// })
 // 回调
 function successFunc(stream,tipCall) {
   mediaStreamTrack = stream;
