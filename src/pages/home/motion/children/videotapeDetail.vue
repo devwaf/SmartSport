@@ -10,14 +10,6 @@
         <div class="title">开始训练</div>
         <div class="placeholders" id="placeholders" @click="stopMediaStream">保存</div>
     </div>
-    <div class="sport-title">
-      <p v-if="sportTypeName =='开合跳'"> 为保证检测准确,请放缓开合跳 的频率最好先摆出大字再抬起或放下手臂 </p>
-      <p v-else>
-        <span>范围提示：{{tipMap.tipPic}}</span>
-        <span>动作提示：{{tipMap.sportTip}}</span>
-        <span>计数：{{tipMap.score}}</span>
-      </p>
-    </div>
     <div class="sport_inner_content" :style="{marginBottom:isFull ? '0' : '-27px' }">
       <Fuwocheng v-if="sportTypeName=='俯卧撑'" ref="sportRef" @tip-change="onTipChange" />
       <Jzc v-else-if="sportTypeName=='毽子操'" ref="sportRef" @tip-change="onTipChange" />
@@ -27,7 +19,16 @@
       <Kaihetiao v-else-if="sportTypeName =='开合跳'" ref="sportRef" @tip-change="onTipChange" />
       <LegUp v-else-if="sportTypeName =='高抬腿'" ref="sportRef" @tip-change="onTipChange" />
       <Brupee v-else-if="sportTypeName =='波比跳'" ref="sportRef" @tip-change="onTipChange" />
+      <div class="sport-title">
+        <p v-if="sportTypeName =='开合跳'"> 为保证检测准确,请放缓开合跳 的频率最好先摆出大字再抬起或放下手臂 </p>
+        <p v-else>
+          <span class="t-cell"><span class="cell-title">范围提示：</span>{{tipMap.tipPic}}</span>
+          <span class="t-cell"><span class="cell-title">动作提示：</span>{{tipMap.sportTip}}</span>
+          <span class="t-cell"><span class="cell-title">计数：</span>{{tipMap.score}}</span>
+        </p>
+      </div>
     </div>
+    <div style="height:80px;"></div>
     <div class="drive-content" :class="isFull ? 'full-drive' : 'not-full-drive' ">
       <CustomButton size="mini" type="openCamera" @click="openMedia" />
       <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
@@ -328,7 +329,7 @@ export default {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  background-color: #707070;
+  background-color: #181819;
   .headerStyle{
     height: 44px;
     min-height: 44px;
@@ -347,25 +348,33 @@ export default {
     }
   }
   .sport-title{
+    position: absolute;
+    bottom: 0;
+    left: 0;
     width: 100%;
-    padding: 10px;
-    background-color: rgba(15, 8, 32,0.5);
+    padding: 8px 15px;
+    background-color: rgba(24, 24, 25,0.7);
     
     p{
       display: flex;
+      flex-direction: column;
       margin: 0;
       color: #F5F2FC;
-      font-size: 15px;
-      text-align: center;
-      span{
+      font-size: 14px;
+      .t-cell{
         flex:1;
-        text-align: center;
         color: #F5F2FC;
         font-size: 15px;
+        margin-bottom: 3px;
+        .cell-title{
+          display: inline-block;
+          width: 80px;
+        }
       }
     }
   }
   .sport_inner_content{
+    position: relative;
     flex: 1;
     margin-bottom: -27px;
     overflow: hidden;

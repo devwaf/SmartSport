@@ -18,8 +18,8 @@
         <video id="video_sample" style="position: absolute; z-index: -2"
             src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>-->
         <canvas id="drawCanvas" style="position: absolute;z-index: 5;"></canvas>
-        <video id="video" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5); transform-origin: 0.125rem 0.125rem;"></video>
-        <video id="video_sample" style="position: absolute; z-index: 3;"
+        <video id="video" poster="../../../../../assets/videoCover.png" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5); transform-origin: 0.125rem 0.125rem;"></video>
+        <video id="video_sample" poster="../../../../../assets/videoCover.png" style="position: absolute; z-index: 3;"
             src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>
         <!--毽子操第一段视频part1.mp4 -->
     </div>

@@ -2,7 +2,7 @@
   <!--  -->
   <div class="sport-container" style="width:100%;height:100%">
     <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
-    <video id="video" class="input_video" ></video>
+    <video id="video" class="input_video" poster="../../../../../assets/videoCover.png" ></video>
   </div>
   <audio id="audio_num" style="display: none;"></audio>
   <!-- <div>

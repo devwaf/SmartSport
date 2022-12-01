@@ -6,6 +6,7 @@
         <span>早上好，用户</span>
       </div>
       <div class="todaymovementSty">
+        <img src="../../../assets/sport.png" class="mark-image" />
         <div class="title">今日运动</div>
         <div class="projects">
           <div
@@ -28,7 +29,8 @@
             :key="index"
             @click="toMotoinDetail(item)"
           >
-            <img :src="item.image" alt="" class="bg-image">
+            <img :src="sportBg[(index % 5)]" alt="" class="bg-image">
+            <img :src="item.image" alt="" class="sport-image">
             <div class="programname">{{ item.sportTypeName }}</div>
             <div class="difficulty">
               难度
@@ -61,6 +63,13 @@ import TabBar from "@/components/tabBar/tabBar.vue";
 import { useStore } from 'vuex'
 let router = useRouter()
 const store = useStore()
+let sportBg = [
+  require('../../../assets/sport_1.png'),
+  require('../../../assets/sport_2.png'),
+  require('../../../assets/sport_3.png'),
+  require('../../../assets/sport_4.png'),
+  require('../../../assets/sport_5.png'),
+]
 let todaymovement = ref([
   {
     projectname: "俯卧撑",
@@ -159,9 +168,18 @@ onMounted( async () => {
     }
   }
   .todaymovementSty {
-    background-color: #efefef;
+    position: relative;
+    // background-color: #efefef;
     border-radius: 15px;
     padding: 10px;
+    .mark-image{
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        
+      }
     .title {
       font-size: 18px;
       margin: 5px 0 12px;
@@ -172,6 +190,7 @@ onMounted( async () => {
       justify-content: space-between;
       width: 100%;
       overflow-y: auto;
+      
       .project {
         .projectname {
           padding: 0;
@@ -213,6 +232,8 @@ onMounted( async () => {
         // background-image: url("../../../assets/push-up.png");
         // background-size: 100% 100%;
         margin-bottom: 10px;
+        border-radius: 10px;
+        overflow: hidden;
         .bg-image{
           position: absolute;
           top: 0;
@@ -221,7 +242,17 @@ onMounted( async () => {
           height: 100%;
           object-fit: cover;
           z-index: -1;
-        } 
+        }
+        .sport-image{
+          position: absolute;
+          top: 50%;
+          right: 12px;
+          width: 103px;
+          height: 74px;
+          object-fit: cover;
+          transform: translateY(-50%);
+          z-index: -1;
+        }
         .programname {
           color: #686868;
           margin: 6px 0;
