@@ -2,7 +2,7 @@
   <!--  -->
   <div class="sport-container" style="width:100%;height:100%">
     <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
-    <video id="video" class="input_video" poster="../../../../../assets/videoCover.png" ></video>
+    <video id="video" class="input_video" ></video>
   </div>
   <audio id="audio_num" style="display: none;"></audio>
   <!-- <div>
@@ -35,7 +35,7 @@ let err_pix, min_angle, stand, hands_down;
 let write_times, warn_times, warn_fps, prev_knee, prev_hip, prev_shoulder, now_knee, now_hip, now_shoulder;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
-var pose;
+let pose;
 
 function init() {
   // const options = { mimeType: "video/webm;codecs=vp8,opus" }; 
@@ -456,7 +456,7 @@ function writeText(
 function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 180);  //检测频率太高则无法运行(HEAP8)，检测频率太低则检测不准，现在检测也不准
+    window.setInte = setInterval(detectKeypoints, 150);  //检测频率太高则无法运行(HEAP8)，检测频率太低则检测不准，现在检测也不准
     console.log("正在加载模型");
 
     flag_detectisStart = true;
@@ -469,9 +469,9 @@ function startDetect(tipCall) {
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
   // 重置宽或高可以清空画布
-  canvas.width = videoWidth;
-  canvas.height = videoHeight;
   pose.send({ image: video1 });
+  canvas.width = videoWidth;
+  //canvas.height = videoHeight;
 }
 
 // 这个函数用于停止关键点检测

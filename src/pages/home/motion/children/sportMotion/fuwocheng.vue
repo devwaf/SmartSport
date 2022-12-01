@@ -1,7 +1,7 @@
 <template>
   <div class="sport-container" style="width:100%;height:100%">
     <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
-    <video id="video" class="input_video" poster="../../../../../assets/videoCover.png"></video>
+    <video id="video" class="input_video" ></video>
   </div>
   <audio id="audio_num" style="display: none;"></audio>
     <!-- <div class="count-content">
@@ -36,9 +36,9 @@ let video1, text, canvas, ctx;
 let flag_videoisOpen, flag_detectisStart, mediaStreamTrack, mediaOpts;
 let flag_count, audio, point, playList;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
-let videoWidth, videoHeight;
+let videoWidth=0, videoHeight=0;
 
-var pose;
+let pose = null;
 function init() {
   video1 = document.querySelector("video"); 
   //video1 = document.getElementById("video5");
@@ -118,6 +118,7 @@ async function initPose(){
     minTrackingConfidence: 0.5,
   });
   await pose.initialize();
+  console.log('pose=',pose);
 }
 
 const _emit = defineEmits(["tipChange"])
@@ -200,16 +201,16 @@ function changeCamera(tipCall) {
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
   // 重置宽或高可以清空画布
-  pose.send({ image: video1 });
-  canvas.width = videoWidth;
-  canvas.height = videoHeight;
+    pose.send({ image: video1 });
+    canvas.width = videoWidth;
+    // canvas.height = videoHeight;
 }
 
 // 这个函数用于启动关键点检测
 function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 200);
+    window.setInte = setInterval(detectKeypoints, 100);
     console.log("正在加载模型");
     flag_detectisStart = true;
     tipCall('模型加载完成')
@@ -413,10 +414,10 @@ function writeText(
 
 
 
-function clearFinishedTimes() {
-  leftFinishedTimes = 0;
-  rightFinishedTimes = 0;
-}
+// function clearFinishedTimes() {
+//   leftFinishedTimes = 0;
+//   rightFinishedTimes = 0;
+// }
 
 
 // 获取三点所成直线角度

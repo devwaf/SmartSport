@@ -1,7 +1,7 @@
 <template>
   <div class="sport-container" style="width:100%;height:100%">
     <canvas id="drawCanvas" class="output" style="position: absolute;" width="0" height="0"></canvas>  
-    <video id="video" class="input_video" poster="../../../../../assets/videoCover.png"></video>
+    <video id="video" class="input_video" ></video>
 
   </div>
   <audio id="audio_num" style="display: none;"></audio>
@@ -35,7 +35,7 @@ let videoWidth, videoHeight;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
 
-var pose;
+let pose;
 
 function init() {
   video1 = document.querySelector("video");
@@ -89,7 +89,7 @@ function init() {
   //摄像头调用配置
   mediaOpts = {
     audio: false,
-    video: true,
+    //video: true,
     video: { facingMode: "environment"}, // 或者 "user"
   };
   
@@ -449,16 +449,17 @@ function writeText(
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
   // 重置宽或高可以清空画布
-  canvas.width = videoWidth;
-  canvas.height = videoHeight;
   pose.send({ image: video1 });
+  canvas.width = videoWidth;
+  //canvas.height = videoHeight;
+
 }
 
 // 这个函数用于启动关键点检测
 function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 100);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
+    window.setInte = setInterval(detectKeypoints, 40);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
     console.log("正在加载模型");
     flag_detectisStart = true;
     tipCall('模型加载完成')

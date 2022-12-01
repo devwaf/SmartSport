@@ -18,8 +18,8 @@
         <video id="video_sample" style="position: absolute; z-index: -2"
             src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>-->
         <canvas id="drawCanvas" style="position: absolute;z-index: 5;"></canvas>
-        <video id="video" poster="../../../../../assets/videoCover.png" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5); transform-origin: 0.125rem 0.125rem;"></video>
-        <video id="video_sample" poster="../../../../../assets/videoCover.png" style="position: absolute; z-index: 3;"
+        <video id="video" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5); transform-origin: 0.125rem 0.125rem;"></video>
+        <video id="video_sample" style="position: absolute; z-index: 3;"
             src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>
         <!--毽子操第一段视频part1.mp4 -->
     </div>
@@ -47,7 +47,7 @@ const videoNameList = ["7355608", "1667990968211", "1667992201554", "16679922917
 
 const numGoal = [10, 10, 10];  //定义每个阶段左右两边各完成几个
 
-var pose;
+let pose;
 function init() {
     video1 = document.querySelector('video');
     canvas = document.getElementById('drawCanvas');
@@ -80,10 +80,10 @@ function init() {
         playAudio();
     })
     video1.addEventListener("canplay",function(){
-			canvas.width = videoWidth;
-			canvas.height = videoHeight;
-			video1.width = videoWidth;
-			video1.height = videoHeight;
+		canvas.width = videoWidth;
+		canvas.height = videoHeight;
+		video1.width = videoWidth;
+		video1.height = videoHeight;
 	});
     point = 0,
     playList = [];
@@ -116,15 +116,24 @@ function init() {
         video: { facingMode: 'environment'}, // 或者 "user"
     }
     // MediaPipe Pose的相关配置 
+    //setting = {
+    //     selfieMode: false, // 比其他多了一个这个
+    //     modelComplexity: 2,
+    //     smoothLandmarks: true,
+    //     enableSegmentation: true,
+    //     smoothSegmentation: true,
+    //     minDetectionConfidence: 0.8,
+    //     minTrackingConfidence: 0.8
+    // }
     setting = {
         selfieMode: false, // 比其他多了一个这个
-        modelComplexity: 2,
+        modelComplexity: 1,
         smoothLandmarks: true,
         enableSegmentation: true,
         smoothSegmentation: true,
         minDetectionConfidence: 0.8,
-        minTrackingConfidence: 0.8
-    }
+        minTrackingConfidence: 0.5,
+    };
     
     initPose();
     pose.onResults(printResults);
@@ -658,9 +667,10 @@ function writeText(text, position = [20, 20], font = '20px Arial', fillStyle = '
 // 这个函数用于对当前画面进行人体关键点检测
 function detectKeypoints() {
     // 重置宽或高可以清空画布
+    pose.send({ image: video1 });
     canvas.width = videoWidth;
-    canvas.height = videoHeight;
-    pose.send({ image: video1 })
+    //canvas.height = videoHeight;
+    
 }
 
 // 这个函数先在屏幕上打印倒计时的提示3,2,1
@@ -679,7 +689,7 @@ function startDetect(tipCall) {
     // pose.setOptions(setting);
     if (flag_videoisOpen) {
         // 这个定时器需要在此函数外停止
-        window.setInte = setInterval(detectKeypoints, 400);  //这里原本定的是200，但是设置50000ms一次才能检测否则浏览器就会报OUT OF MEMORY，现在肯定是不符合需求的
+        window.setInte = setInterval(detectKeypoints, 200);  //这里原本定的是200，但是设置50000ms一次才能检测否则浏览器就会报OUT OF MEMORY，现在肯定是不符合需求的
         console.log("正在加载模型");
         flag_detectisStart = true;
         tipCall('模型加载完成')
