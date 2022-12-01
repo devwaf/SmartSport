@@ -376,7 +376,7 @@ function detectAction(results) {
       ) {
         score += 1;
         if (score % 5 == 0) {
-          playByInput(score);
+          playByNumber(score);
         } // 此处修改每计数几次语音播报一次
         flag_1 = 0;
       }
@@ -515,6 +515,12 @@ function playRules(value) {
   } else {
     return value % 10 == 0;
   }
+}
+
+function playByNumber(num){
+  audio.src = `/static/audioFile/${num}.mp3`;
+  console.log(audio.src);
+  audio.play();
 }
 
 function playByInput(value) {

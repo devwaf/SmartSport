@@ -280,7 +280,7 @@ function detectAction(results) {
       //完成1次且腿放下來
       leftFinishedTimes += 1;
       if (playRules(leftFinishedTimes)) {
-        playByInput(leftFinishedTimes);
+        playByNumber(leftFinishedTimes);
       }
       left_finished = false;
     }
@@ -344,7 +344,7 @@ function detectAction(results) {
       //完成1次且腿放下來
       rightFinishedTimes += 1;
       if (playRules(rightFinishedTimes)) {
-        playByInput(rightFinishedTimes);
+        playByNumber(rightFinishedTimes);
       }
       right_finished = false;
     }
@@ -555,6 +555,12 @@ function playRules(value) {
   } else {
     return value % 10 == 0;
   }
+}
+
+function playByNumber(num){
+  audio.src = `/static/audioFile/${num}.mp3`;
+  console.log(audio.src);
+  audio.play();
 }
 
 function playByInput(value) {

@@ -308,7 +308,7 @@ function detectAction(results) {
       stand = true;
       score += 1;
       if (playRules(score)) {
-        playByInput(score);
+        playByNumber(score);
       }
       debug_txt = "站起来";
       sportTip = debug_txt;
@@ -501,6 +501,12 @@ function playRules(value) {
   } else {
     return value % 10 == 0;
   }
+}
+
+function playByNumber(num){
+  audio.src = `/static/audioFile/${num}.mp3`;
+  console.log(audio.src);
+  audio.play();
 }
 
 function playByInput(value) {

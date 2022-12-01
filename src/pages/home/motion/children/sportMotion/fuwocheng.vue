@@ -334,7 +334,7 @@ function detectAction(results) {
         if (angle2 < 10 && angle3 < 120) {
           score += 1;
           if(playRules(score)){
-            playByInput(score);
+            playByNumber(score);
           }
           flag_count = false;
         }
@@ -449,6 +449,12 @@ function playRules(value) {
   }
 }
 
+function playByNumber(num){
+  audio.src = `/static/audioFile/${num}.mp3`;
+  console.log(audio.src);
+  audio.play();
+}
+
 function playByInput(value) {
   // 根据计数播放音频
   let arr = [];
@@ -488,7 +494,7 @@ function playAudio() {
   while (1) {
     if (point === playList.length) break;
     // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
-    audio.src = `/public/static/audioFile/${playList[point]}.mp3`;
+    audio.src = `/static/audioFile/${playList[point]}.mp3`;
     console.log(audio.src);
     audio.play();
     point++;

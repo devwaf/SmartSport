@@ -343,7 +343,7 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
                 sportTip = "第一阶段两边完成" + numGoal[0] +"个";
                 score_l++;
                 if(playRules(score_l)){
-                    playByInput(score_l);
+                    playByNumber(score_l);
                 }
                 flag = 'right';
             }
@@ -361,7 +361,7 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
                 sportTip = "第一阶段两边完成" + numGoal[0] +"个";
                 score_r++;
                 if(playRules(score_r)){
-                    playByInput(score_r);
+                    playByNumber(score_r);
                 }
                 flag = 'left';
             }
@@ -375,14 +375,14 @@ function detectAction1(results, minDist = 150, minAngle = 150, num = 10) {
         if (getDistance(point2[0], point2[1]) < minDist) {
             score_l++;
             if(playRules(score_l)){
-                playByInput(score_l);
+                playByNumber(score_l);
             }
             flag = 'right';
         }
         else if (getDistance(point1[0], point1[1]) < minDist) {
             score_r++;
             if(playRules(score_r)){
-                playByInput(score_r);
+                playByNumber(score_r);
             }
             flag = 'left';
         }
@@ -447,7 +447,7 @@ function detectAction2(results, num = 10) {
             flag_judge1 = false;
             score_r += 1;
             if(playRules(score_r)){
-                playByInput(score_r);
+                playByNumber(score_r);
             }
         }
         if (judgePart2(PointArray2)) {
@@ -455,7 +455,7 @@ function detectAction2(results, num = 10) {
             flag_judge1 = false;
             score_l += 1;
             if(playRules(score_l)){
-                playByInput(score_l);
+                playByNumber(score_l);
             }
         }
     } else {
@@ -465,7 +465,7 @@ function detectAction2(results, num = 10) {
                     flag_direction *= -1;
                     score_l += 1;
                     if(playRules(score_l)){
-                        playByInput(score_l);
+                        playByNumber(score_l);
                     }
                 }
 
@@ -475,7 +475,7 @@ function detectAction2(results, num = 10) {
                     flag_direction *= -1;
                     score_r += 1;
                     if(playRules(score_r)){
-                        playByInput(score_r);
+                        playByNumber(score_r);
                     }
                 }
                 break;
@@ -521,7 +521,7 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
                 sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_l++;
                 if(playRules(score_l)){
-                    playByInput(score_l);
+                    playByNumber(score_l);
                 }
             }
         }
@@ -540,7 +540,7 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
                 sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_r++;
                 if(playRules(score_r)){
-                    playByInput(score_r);
+                    playByNumber(score_r);
                 }
             }
         }
@@ -559,7 +559,7 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
                 sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_l++;
                 if(playRules(score_l)){
-                    playByInput(score_l);
+                    playByNumber(score_l);
                 }
                 flag = 'left';
             }
@@ -572,7 +572,7 @@ function detectAction3(results, minDist = 150, minAngle = 150, num = 10) {
                 sportTip = "第三阶段两边完成" + numGoal[2] +"个";
                 score_r++;
                 if(playRules(score_r)){
-                    playByInput(score_r);
+                    playByNumber(score_r);
                 }
                 flag = 'right';
             }
@@ -720,6 +720,12 @@ function playRules(value) {
   } else {
     return value % 10 == 0;
   }
+}
+
+function playByNumber(num){
+    audio.src = `/static/audioFile/${num}.mp3`;
+    console.log(audio.src);
+    audio.play();
 }
 
 function playByInput(value) {
