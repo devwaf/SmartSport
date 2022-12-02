@@ -52,9 +52,9 @@ function init() {
   score = 0,
   flag_1 = 0;
   audio = document.getElementById('audio_num');
-  audio.addEventListener("ended", ()=>{
-    playAudio();
-  })
+  // audio.addEventListener("ended", ()=>{
+  //   playAudio();
+  // })
   video1.addEventListener("canplay",function(){
 			canvas.width = videoWidth;
 			canvas.height = videoHeight;
@@ -459,7 +459,7 @@ function detectKeypoints() {
 function startDetect(tipCall) {
   if (flag_videoisOpen) {
     // 这个定时器需要在此函数外停止
-    window.setInte = setInterval(detectKeypoints, 40);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
+    window.setInte = setInterval(detectKeypoints, 20);  //此处原本是40ms检测一次但是浏览器不支持会报错heap8，但是现在检测不准确
     console.log("正在加载模型");
     flag_detectisStart = true;
     tipCall('模型加载完成')
@@ -518,57 +518,57 @@ function playRules(value) {
 }
 
 function playByNumber(num){
-  audio.src = `/static/audioFile/${num}.mp3`;
+  audio.src = `../www/static/audioFile/${num}.mp3`;
   console.log(audio.src);
   audio.play();
 }
 
-function playByInput(value) {
-  // 根据计数播放音频
-  let arr = [];
-  while (value) {
-    console.log(value);
-    if (value >= 10000) {
-      arr.push(Math.floor(value / 10000), "万");
-      value = value % 10000;
-      if (value < 1000 && value > 0) arr.push(0);
-    } else if (value >= 1000) {
-      arr.push(Math.floor(value / 1000), "千");
-      value = value % 1000;
-      if (value < 100 && value > 0) arr.push(0);
-    } else if (value >= 100) {
-      arr.push(Math.floor(value / 100), "百");
-      value = value % 100;
-      if (value < 10 && value > 0) arr.push(0);
-    } else if (value >= 10) {
-      arr.push(Math.floor(value / 10), 10);
-      value = value % 10;
-    } else if (value > 0) {
-      arr.push(value);
-      break;
-    }
-    if (value === 0) break;
-  }
-  if (arr.length == 2) {
-    if (arr[arr.length - 2] == 1) arr.splice(arr.length - 2, 1);
-  }
-  playList = arr;
-  point = 0;
-  console.log(playList);
-  playAudio();
-}
+// function playByInput(value) {
+//   // 根据计数播放音频
+//   let arr = [];
+//   while (value) {
+//     console.log(value);
+//     if (value >= 10000) {
+//       arr.push(Math.floor(value / 10000), "万");
+//       value = value % 10000;
+//       if (value < 1000 && value > 0) arr.push(0);
+//     } else if (value >= 1000) {
+//       arr.push(Math.floor(value / 1000), "千");
+//       value = value % 1000;
+//       if (value < 100 && value > 0) arr.push(0);
+//     } else if (value >= 100) {
+//       arr.push(Math.floor(value / 100), "百");
+//       value = value % 100;
+//       if (value < 10 && value > 0) arr.push(0);
+//     } else if (value >= 10) {
+//       arr.push(Math.floor(value / 10), 10);
+//       value = value % 10;
+//     } else if (value > 0) {
+//       arr.push(value);
+//       break;
+//     }
+//     if (value === 0) break;
+//   }
+//   if (arr.length == 2) {
+//     if (arr[arr.length - 2] == 1) arr.splice(arr.length - 2, 1);
+//   }
+//   playList = arr;
+//   point = 0;
+//   console.log(playList);
+//   playAudio();
+// }
 
-function playAudio() {
-  while (1) {
-    if (point === playList.length) break;
-    // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
-    audio = document.getElementById("audio_num");
-    audio.src = `./public/static/audioFile/${playList[point]}.mp3`;
-    console.log(audio.src);
-    audio.play();
-    point++;
-  }
-}
+// function playAudio() {
+//   while (1) {
+//     if (point === playList.length) break;
+//     // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
+//     audio = document.getElementById("audio_num");
+//     audio.src = `./public/static/audioFile/${playList[point]}.mp3`;
+//     console.log(audio.src);
+//     audio.play();
+//     point++;
+//   }
+// }
 defineExpose({
   openMedia,
   closeMedia,
