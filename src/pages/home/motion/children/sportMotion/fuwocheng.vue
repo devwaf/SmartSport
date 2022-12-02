@@ -494,7 +494,7 @@ function playAudio() {
   while (1) {
     if (point === playList.length) break;
     // 这里的问题是，当playList长度大于1时，只能播放第1个音频，会被interrupted by a new load request.可能是切音频太快导致
-    audio.src = `/static/audioFile/${playList[point]}.mp3`;
+    audio.src = `../static/audioFile/${playList[point]}.mp3`;
     console.log(audio.src);
     audio.play();
     point++;
