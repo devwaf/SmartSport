@@ -16,7 +16,7 @@
             </select>
         </div> -->
         <div class="search">
-            <van-dropdown-menu active-color="#1989fa" >
+            <van-dropdown-menu active-color="#8b64f1" >
                 <van-dropdown-item
                 v-model="state.value1"
                 :options="state.option1"
@@ -58,11 +58,12 @@
                 <video style="width:90px;height:90px" src="movie.ogg" controls=""></video>
                 <span class="text">视频5.MP4</span>
             </div> -->
+            <Empty v-if="historyVideoList.length == 0"/>
             <div class="content"  @click="TestDetial(hisItem)" v-for="(hisItem,hisIndex) in historyVideoList" :key="hisIndex">
                 <!-- <video style="width:90px;height:90px" :src="hisItem.fileStr" controls=""></video> -->
                 <div class="content-image">
                     <van-image width="90" height="90" :src="hisItem.videoImage" />
-                    <SvgIcon class="close-icon" iconName="roundClose" @click.stop="onCloseSport(hisItem)" />
+                    <SvgIcon class="close-icon" iconName="deleteHeader" @click.stop="onCloseSport(hisItem)" />
                 </div>
                 <span class="text">{{hisItem.videoName}}</span>
                
@@ -274,7 +275,7 @@ function TestDetial(hisItem){
     // display: flex;
     // flex-wrap:wrap;
     // justify-content: space-between;
-    margin: 15px 20px;
+    padding: 15px 20px;
     width: 100%;
     height: calc(100vh - 152px);
     overflow-y: auto;
@@ -299,11 +300,10 @@ function TestDetial(hisItem){
             height: 90px;
             .close-icon{
                 position: absolute;
-                top: 2px;
-                right: 2px;
+                top: 0;
+                right: 0;
                 width: 20px;
                 height: 20px;
-                background-color: rgba($color: #ededed, $alpha: .3);
             }
         }
         

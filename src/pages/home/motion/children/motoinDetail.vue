@@ -127,7 +127,8 @@ onMounted(() => {
             .content-title{
                 margin: 10px 0;
                 font-size: 15px;
-                color: #292929;
+                color: #686868;
+                font-weight: bold;
             }
             .content-main{
                 margin: 15px 0 12px;

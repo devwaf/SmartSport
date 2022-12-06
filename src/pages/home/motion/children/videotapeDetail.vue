@@ -400,41 +400,41 @@ export default {
         font-size: 13px;
         color: #DCDCDC;
         background-color: transparent;
-        &.openCamera--btn{
-          :deep(.svg-icon){
-            color: #87fce3;
-            background-color: #36C2A4;
-          }
-        }
-        &.closeCamera--btn{
-          :deep(.svg-icon){
-            color: #DB7FC1;
-            background-color: #FFD5F3;
-          }
-        }
-        &.start--btn{
-          :deep(.svg-icon){
-            color: #53B1D6;
-            background-color: #BEEDFF;
-          }
-        }
-        &.stop--btn{
-          :deep(.svg-icon){
-            color: #9B7EE5;
-            background-color: #DFD2FF;
-          }
-        }
-        &.changeCamera--btn{
-          :deep(.svg-icon){
-            color: #F0A081;
-            background-color: #FFE9E1;
-          }
-        }
+        // &.openCamera--btn{
+        //   :deep(.svg-icon){
+        //     color: #87fce3;
+        //     background-color: #36C2A4;
+        //   }
+        // }
+        // &.closeCamera--btn{
+        //   :deep(.svg-icon){
+        //     color: #DB7FC1;
+        //     background-color: #FFD5F3;
+        //   }
+        // }
+        // &.start--btn{
+        //   :deep(.svg-icon){
+        //     color: #53B1D6;
+        //     background-color: #BEEDFF;
+        //   }
+        // }
+        // &.stop--btn{
+        //   :deep(.svg-icon){
+        //     color: #9B7EE5;
+        //     background-color: #DFD2FF;
+        //   }
+        // }
+        // &.changeCamera--btn{
+        //   :deep(.svg-icon){
+        //     color: #F0A081;
+        //     background-color: #FFE9E1;
+        //   }
+        // }
 
         :deep(.svg-icon){
           width: 48px;
           height: 48px;
-          padding: 10px;
+          // padding: 10px;
           margin-bottom: 10px;
           margin-right: 0;
           border-radius: 50%;

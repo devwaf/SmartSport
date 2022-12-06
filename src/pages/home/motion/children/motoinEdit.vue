@@ -190,6 +190,9 @@ onMounted(() => {
     .infoBox{
         height: calc(100vh - 50px);
         overflow: auto;
+        /deep/ .van-field .van-field__label{
+                font-weight: bold;
+            }
         .introductionBox{
             background: #ffffff;
             margin: 10px 18px;
@@ -205,6 +208,7 @@ onMounted(() => {
                 color: #646566;
                 .imgTitle{
                     margin-right:12px;
+                    font-weight: bold;
                 }
             }
         }
@@ -219,6 +223,7 @@ onMounted(() => {
             color: #646566;
             .videoTitle{
                 margin-right:12px;
+                font-weight: bold;
             }
         }
         .inputBox{

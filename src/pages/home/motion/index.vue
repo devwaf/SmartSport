@@ -23,6 +23,7 @@
       <div class="trainingprogram">
         <h5>训练项目</h5>
         <div class="trainingprogramcontent">
+          <Empty v-if="program.length == 0"/>
           <div
             class="programSty"
             v-for="(item, index) in program"
@@ -256,6 +257,7 @@ onMounted( async () => {
         .programname {
           color: #686868;
           margin: 6px 0;
+          font-weight: bold;
         }
         .difficulty {
           font-size: 14px;

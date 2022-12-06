@@ -6,6 +6,7 @@ import App from './App.vue'
 import router from './route/index.js'
 
 import SvgIcon from './components/svgIcon/svgIcon.vue'
+import Empty from './components/empty/empty.vue'
 import './icons/icon'
 import './permission'
 import store from './store'
@@ -15,5 +16,6 @@ app.use(router)
 app.use(store)
 app.use(Vant)
 app.component("SvgIcon",SvgIcon)
+app.component("Empty",Empty)
 
 app.mount('#app')

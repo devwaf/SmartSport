@@ -1,7 +1,7 @@
 <template>
     <div class="tab-bar-container">
         <div class="tab-bar-item" :class="bar.name == activeBar ? 'active' : '' " :key="index" v-for="(bar,index) in TabBars" @click="goPage(bar)">
-            <SvgIcon :iconName="bar.icon" svgClass="tab-bar_svg"></SvgIcon>
+            <SvgIcon :iconName="bar.name == activeBar ? bar.activeIcon : bar.icon" svgClass="tab-bar_svg"></SvgIcon>
             <span class="tab-bar__text"> {{bar.label}} </span>
         </div>
     </div>
@@ -20,17 +20,20 @@ const TabBars = [
     {
         label:"运动",
         name:"Motion",
-        icon:"Motion"
+        icon:"Motion",
+        activeIcon:"Motion_Active"
     },
     {
         label:"记录",
         name:"Recode",
-        icon:"Recode" 
+        icon:"Recode",
+        activeIcon:"Recode_Active"
     },
     {
         label:"我的",
         name:"My",
-        icon:"My"
+        icon:"My",
+        activeIcon:"My_Active"
     }
 ]
 

@@ -33,8 +33,8 @@
             <div class="textBox" @click="forgetPassword">忘记密码</div> 
         </div>
         <div class="btnBox">
-            <div class="loginBtn" :loading="isLoading" @click="login">登录</div>
-            <div class="resBtn" @click="toRegister">注册</div>
+            <div class="loginBtn btn" :loading="isLoading" @click="login">登录</div>
+            <div class="resBtn btn" @click="toRegister">注册</div>
         </div>
     </div>
 </template>
@@ -114,8 +114,9 @@ export default {
     flex-direction: column;
     align-items: center;
     font-size: 16px;
+    padding: 0px 30px;
     .userNameBox{
-        width: 310px;
+        width: 100%;
         display: flex;
         flex-direction: column;
         border-bottom: 1px solid #DBDBDB;
@@ -127,7 +128,11 @@ export default {
             color:#292929;
             svg{
                 margin-right: 10px;
+                margin-left: 0 !important;
             }
+        }
+        .van-cell{
+            padding: 10px 0px;
         }
     }
 }
@@ -148,24 +153,30 @@ export default {
     flex-direction: column;
     // justify-content: center;
     align-items: center;
-    .loginBtn{
+    .btn{
         width: 310px;
         height: 46px;
-        background: rgba(139, 100, 241,1);
         text-align: center;
         border-radius: 23px;
         margin-bottom: 18px;
         color: #ffffff;
         line-height: 46px;
+        user-select: none;
+        letter-spacing: 4px;
+    }
+    .loginBtn{
+        background: rgba(139, 100, 241,1);
     }
     .resBtn{
-        width: 310px;
-        height: 46px;
-        // background: #7A7A7A;
+        // color: ;
+        // width: 310px;
+        // height: 46px;
+        color: #7A7A7A;
         border: 1.5px solid #7A7A7A;
-        text-align: center;
-        border-radius: 23px;
-        line-height: 46px;
+        // background-color: #36c2a5;
+        // text-align: center;
+        // border-radius: 23px;
+        // line-height: 46px;
     }
 }
 </style>

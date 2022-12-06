@@ -25,6 +25,7 @@
     </div>
     <!-- <van-loading size="24px" type="spinner" color="#8B64F1" vertical>加载中...</van-loading> -->
     <div class="videocontent">
+      <Empty v-if="videoList.length == 0"/>
       <div class="content" v-for="(item,index) in videoList" :key="index" @click="showUpload(item)">
             <!-- <video style="width:90px;height:90px" :src="item.path" controls=""></video> -->
             <div class="content-image">

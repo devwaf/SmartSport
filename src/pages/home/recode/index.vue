@@ -2,6 +2,7 @@
     <div class="mainCon">
         <div class="recode-Container">
             <div class="title" @click="HistoryRecode">
+                <svg-icon icon-name="timing" />
                 <span>历史记录</span>
                 <svg style="width:20px;height:20px" t="1644569925941" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6628" width="128" height="128"><path d="M761.055557 532.128047c0.512619-0.992555 1.343475-1.823411 1.792447-2.848649 8.800538-18.304636 5.919204-40.703346-9.664077-55.424808L399.935923 139.743798c-19.264507-18.208305-49.631179-17.344765-67.872168 1.888778-18.208305 19.264507-17.375729 49.631179 1.888778 67.872168l316.960409 299.839269L335.199677 813.631716c-19.071845 18.399247-19.648112 48.767639-1.247144 67.872168 9.407768 9.791372 21.984142 14.688778 34.560516 14.688778 12.000108 0 24.000215-4.479398 33.311652-13.439914l350.048434-337.375729c0.672598-0.672598 0.927187-1.599785 1.599785-2.303346 0.512619-0.479935 1.056202-0.832576 1.567101-1.343475C757.759656 538.879828 759.199462 535.391265 761.055557 532.128047z" p-id="6629"></path></svg>
             </div>
@@ -22,21 +23,23 @@
                     <!-- <video style="width:90px;height:90px" :src="hisItem.fileStr" controls=""></video> -->
                     <van-image width="90" height="90" :src="hisItem.videoImage" />
                     <span class="text">{{hisItem.videoName}}</span>
-                    <SvgIcon class="close-icon" iconName="roundClose" @click.stop="onCloseSport(hisItem)" />
+                    <SvgIcon class="close-icon" iconName="deleteHeader" @click.stop="onCloseSport(hisItem)" />
                 </div>
             </div>
             <div class="title" @click="MotionData">
+                <svg-icon icon-name="sport-data" />
                 <span>运动数据</span>
                 <svg style="width:20px;height:20px" t="1644569925941" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6628" width="128" height="128"><path d="M761.055557 532.128047c0.512619-0.992555 1.343475-1.823411 1.792447-2.848649 8.800538-18.304636 5.919204-40.703346-9.664077-55.424808L399.935923 139.743798c-19.264507-18.208305-49.631179-17.344765-67.872168 1.888778-18.208305 19.264507-17.375729 49.631179 1.888778 67.872168l316.960409 299.839269L335.199677 813.631716c-19.071845 18.399247-19.648112 48.767639-1.247144 67.872168 9.407768 9.791372 21.984142 14.688778 34.560516 14.688778 12.000108 0 24.000215-4.479398 33.311652-13.439914l350.048434-337.375729c0.672598-0.672598 0.927187-1.599785 1.599785-2.303346 0.512619-0.479935 1.056202-0.832576 1.567101-1.343475C757.759656 538.879828 759.199462 535.391265 761.055557 532.128047z" p-id="6629"></path></svg>
             </div>
             <div class="title">
+                <svg-icon icon-name="testing" />
                 <span>正在检测</span>
             </div>
             <div class="contentBig">
                 <div class="content" :key="index" v-for="(item,index) in inspectVideo"  @click="TestDetial(item)">
                     <van-image width="90" height="90" :src="item.videoImage" />
                     <span class="text">{{item.videoName}}</span>
-                    <SvgIcon class="close-icon" iconName="roundClose" @click.stop="onCloseInspect(item)" />
+                    <SvgIcon class="close-icon" iconName="deleteHeader" @click.stop="onCloseInspect(item)" />
                     <span class="inspect-status"> {{inspectType[item.isInspected]}} </span>
                 </div>
             </div>
@@ -189,15 +192,20 @@ onMounted(() => {
     .recode-Container{
         flex: 1;
         .title{
-            margin:15px 20px;
+            padding:15px 20px;
             font-size: 16px;
             font-weight: bold;
             display: flex;
             align-items: center;
+            .svg-icon{
+                width: 15px;
+                height: 15px;
+                margin-right: 2px;
+            }
         }
         .contentBig{
             display: flex;
-            margin: 15px 20px;
+            margin: 0 20px;
             .content{
                 position: relative;
                 display: flex;
@@ -213,11 +221,10 @@ onMounted(() => {
                 }
                 .close-icon{
                     position: absolute;
-                    top: 2px;
-                    right: 2px;
+                    top: 0;
+                    right: 0;
                     width: 20px;
                     height: 20px;
-                    background-color: rgba($color: #ededed, $alpha: .3);
                 }
                 // 正在检测的状态
                 .inspect-status{
