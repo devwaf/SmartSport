@@ -88,5 +88,9 @@ const onBtnClick = ()=>{
     &.start--btn{background-color: #53B1D6;}
     &.stop--btn{background-color: #9B7EE5;}
     &.changeCamera--btn{background-color: #F0A081;}
+    &.closeCamera--btn:focus{background-color: #f2a2db;}
+    &.start--btn:focus{background-color: #72caed;}
+    &.stop--btn:focus{background-color: #ac93ec;}
+    &.changeCamera--btn:focus{background-color: #eea98e;}
 }
 </style>

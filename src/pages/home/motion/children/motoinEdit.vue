@@ -89,7 +89,7 @@ let rate = ref(4)
 let timeVal = ref(1);
 function afterRead (files) {
     // 此时可以自行将文件上传至服务器
-    console.log(files,"的手机开发");
+    // console.log(files,"的手机开发");
     let fileVal = new FormData();
     fileVal.append('file',files.file);
     fileVal.append('sportType',route.params.sportId)

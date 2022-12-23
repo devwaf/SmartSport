@@ -133,8 +133,8 @@ export default{
     .btn {
         margin-top:16px;
         // color: #fff;
-        font-size: 15px;
-        letter-spacing: 1px;
+        font-size: 16px;
+        letter-spacing: 2px;
         &.ok{
             background: rgba(139, 100, 241,1);
         }

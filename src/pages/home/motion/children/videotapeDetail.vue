@@ -30,11 +30,11 @@
     </div>
     <div style="height:80px;"></div>
     <div class="drive-content" :class="isFull ? 'full-drive' : 'not-full-drive' ">
-      <CustomButton size="mini" type="openCamera" @click="openMedia" />
-      <CustomButton size="mini" type="closeCamera" @click="closeMedia" />
-      <CustomButton size="mini" type="start" @click="startDetect" />
-      <CustomButton size="mini" type="stop" @click="stopDetect" />
-      <CustomButton size="mini" type="changeCamera"  @click="changeCamera" />
+      <CustomButton size="mini" :class="activeBtn == 'openCamera' ? 'active' : 'openCamera'" type="openCamera" @click="openMedia" />
+      <CustomButton size="mini" :class="activeBtn == 'closeMedia' ? 'active' : 'closeCamera'" type="closeCamera" @click="closeMedia" />
+      <CustomButton size="mini" :class="activeBtn == 'startDetect' ? 'active' : 'start'" type="start" @click="startDetect" />
+      <CustomButton size="mini" :class="activeBtn == 'stopDetect' ? 'active' : 'stop'" type="stop" @click="stopDetect" />
+      <CustomButton size="mini" :class="activeBtn == 'changeCamera' ? 'active' : 'changeCamera'" type="changeCamera"  @click="changeCamera" />
     </div>
     <van-overlay :show="show" >
       
@@ -87,7 +87,8 @@ export default {
         sportTip:"0",
         score:"0"
       },
-      isFull:true
+      isFull:true,
+      activeBtn:""
     }
   },
   mounted(){
@@ -300,24 +301,32 @@ export default {
         Notify({type:"primary",message,position:"top"})
       }
     },
+    setBtnActive(name){
+      this.activeBtn = name
+    },
     // 开启摄像头
     openMedia(){
+      this.setBtnActive("openCamera")
       this.$refs["sportRef"].openMedia(this.tipMessage)
     },
     // 关闭摄像头
     closeMedia(){
+      this.setBtnActive("closeMedia")
       this.$refs["sportRef"].closeMedia(this.tipMessage)
     },
     // 开始检测
     startDetect(){
+      this.setBtnActive("startDetect")
       this.$refs["sportRef"].startDetect(this.tipMessage)
     },
     // 结束检测
     stopDetect(){
+      this.setBtnActive("stopDetect")
       this.$refs["sportRef"].stopDetect(this.tipMessage)
     },
     // 反转摄像头
     changeCamera(){
+      this.setBtnActive("changeCamera")
       this.$refs["sportRef"].changeCamera(this.tipMessage)
     }
   }
@@ -394,12 +403,37 @@ export default {
       flex-direction: row;
       padding: 23px 7px;
       .btn{
+        position: relative;
         justify-content: center;
         flex-direction: column;
         padding: 0;
         font-size: 13px;
         color: #DCDCDC;
         background-color: transparent;
+        &::after{
+          content:"";
+          display: block;
+          position:absolute;
+          width: 48px;
+          height: 48px;
+          top:0;
+          left:50%;
+          transform: translateX(-50%);
+          background-color: rgba(0,0,0,0.3);
+        }
+        &.active{
+          &::after{
+            // content:"";
+            // display: block;
+            // position:absolute;
+            // width: 48px;
+            // height: 48px;
+            // top:0;
+            // left:50%;
+            // transform: translateX(-50%);
+            background-color: rgba(0,0,0,0);
+          }
+        }
         // &.openCamera--btn{
         //   :deep(.svg-icon){
         //     color: #87fce3;
