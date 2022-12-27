@@ -247,8 +247,8 @@ function renderF2(data){
     border-top:1px dashed #dedede;
     margin:0 0 22px 0;
     padding-top:22px;
-    height: calc(100vh - 416px);
-    overflow: auto;
+    // height: calc(100vh - 416px);
+    // overflow: auto;
     .describeBox{
         display: flex;
         font-size: 15px;
@@ -265,11 +265,11 @@ function renderF2(data){
     color: #8B64F1;
     font-size: 18px;
     line-height: 40px;
-    margin:0 5%;
+    margin:0 5% 5px 5%;
     width: 90%;
     border-radius: 5px;
     text-align: center;
-    position: absolute;
+    // position: absolute;
     bottom: 35px;
 }
 </style>

@@ -23,14 +23,15 @@
                 </van-field>
                 <div class="imgBox">
                     <span class="imgTitle">背景图片</span>
-                    <van-uploader v-model="imgList" multiple :after-read="afterReadImg"/>
+                    <van-uploader v-model="imgList" multiple :after-read="afterReadImg" :max-count="1"/>
                 </div>
             </div>
             <div class="videoBox">
                 <span class="videoTitle">参考视频</span>
-                <van-uploader v-model="videoList" accept="video/*" :after-read="afterRead">
+                <van-uploader v-model="videoList" accept="video/*" :after-read="afterRead" :max-count="1">
                     <template #preview-cover="file">
-                        <video :src="file.url" style="width:100%;height:100%;background-color: #000;" />
+                        <!-- <CustomVideo :src="file.url" /> -->
+                        <video :src="file.url" style="width:100%;height:100%;background-color: #000;" @loadeddata="loadVideoData" />
                         <!-- <div class="preview-cover van-ellipsis">{{row}}</div> -->
                     </template>
                 </van-uploader>
@@ -73,6 +74,7 @@ import { onMounted } from "@vue/runtime-core";
 import {useStore} from 'vuex'
 import {useRoute} from 'vue-router'
 import router from "../../../../route";
+import CustomVideo from '../../../../components/customVideo/CustomVideo.vue'
 const store = useStore()
 const route = useRoute()
 let message1 = ref('')
@@ -137,6 +139,11 @@ function btnOk(){
     }).catch((err) => {
         
     });
+}
+// 视频加载完毕
+function loadVideoData(evt){
+    let video = evt.target
+    video.currentTime = 0.01
 }
 onMounted(() => {
     store.dispatch({

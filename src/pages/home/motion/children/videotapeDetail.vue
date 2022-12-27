@@ -363,6 +363,7 @@ export default {
     width: 100%;
     padding: 8px 15px;
     background-color: rgba(24, 24, 25,0.7);
+    z-index: 9;
     
     p{
       display: flex;
