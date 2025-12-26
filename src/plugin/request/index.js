@@ -6,7 +6,7 @@ import {
   } from 'vant'
 import router from "../../route";
 import Login from "../../store/module/Login";
-const baseURL = 'http://101.133.234.110:9020'
+const baseURL = 'http://127.0.0.1:9020'
 const request  = axios.create({
     baseURL,
     // withCredentials: true,

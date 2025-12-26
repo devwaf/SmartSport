@@ -8,7 +8,7 @@ import SportHistory from './module/SportHistory'
 import Login from './module/Login'
 const store = new vuex.Store({
     state:{
-        baseURL:'http://101.133.234.110:9020'
+        baseURL:'http://127.0.0.1:9020'
     },
     modules:{
         SportHistory,

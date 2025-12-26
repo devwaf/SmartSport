@@ -16,11 +16,11 @@
         <video id="video" class="input_video" style="position: absolute;z-index: -1;
         transform: scale(0.5, 0.8);transform-origin: 0.125rem 0.125rem;" ></video>
         <video id="video_sample" style="position: absolute; z-index: -2"
-            src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>-->
+            src="http://127.0.0.1:9020\\Files\\练习视频\\1667990968211.mp4"></video>-->
         <canvas id="drawCanvas" style="position: absolute;z-index: 5;"></canvas>
         <video id="video" class="input_video"  style="position: absolute;z-index: 4;transform: scale(0.5, 0.5); transform-origin: 0.125rem 0.125rem;"></video>
         <video id="video_sample" style="position: absolute; z-index: 3;"
-            src="http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4"></video>
+            src="http://127.0.0.1:9020\\Files\\练习视频\\1667990968211.mp4"></video>
         <!--毽子操第一段视频part1.mp4 -->
     </div>
     <audio id="audio_num" style="display: none;"></audio>
@@ -40,9 +40,9 @@ let flag_count, audio, point, playList, flag_SampleVideoisPlay, flag_startAction
 let videoWidth, videoHeight;
 let tipPic = ref(""), score = ref(0), sportTip = ref("");
 
-//第一段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667990968211.mp4
-//第二段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667992201554.mp4
-//第三段视频 http://101.133.234.110:9020\\Files\\练习视频\\1667992291747.mp4
+//第一段视频 http://127.0.0.1:9020\\Files\\练习视频\\1667990968211.mp4
+//第二段视频 http://127.0.0.1:9020\\Files\\练习视频\\1667992201554.mp4
+//第三段视频 http://127.0.0.1:9020\\Files\\练习视频\\1667992291747.mp4
 const videoNameList = ["7355608", "1667990968211", "1667992201554", "1667992291747"];
 
 const numGoal = [10, 10, 10];  //定义每个阶段左右两边各完成几个
@@ -257,7 +257,7 @@ function stopSampleVideo() {
 function changeVideo(index) {
     stopSampleVideo();
     let sampleVideo = document.getElementById("video_sample");
-    sampleVideo.src = "http://101.133.234.110:9020\\Files\\练习视频\\" + videoNameList[index] + ".mp4";
+    sampleVideo.src = "http://127.0.0.1:9020\\Files\\练习视频\\" + videoNameList[index] + ".mp4";
     playSampleVideo();
 }
 
